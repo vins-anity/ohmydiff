@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-OhMyDiff is a natively discoverable intent-to-diff Agent Skill that also supports direct `$omd` invocation. `skills/omd/SKILL.md` is the only behavioral entry point; intent, comparison, and reporting rules live in `skills/omd/references/`. Codex metadata is in `.codex-plugin/` and `skills/omd/agents/`. `.cursor-plugin/` and `.claude-plugin/` are unverified packaging previews. Validation scripts live in `scripts/`, deterministic contracts in `tests/`, scenarios in `evals/`, and public architecture in `docs/architecture.md`.
+OhMyDiff is a natively discoverable intent-to-diff Agent Skill that also supports direct `/omd` invocation. `skills/omd/SKILL.md` is the only behavioral entry point; intent, comparison, and reporting rules live in `skills/omd/references/`. Codex metadata is in `.codex-plugin/` and `skills/omd/agents/`. `.cursor-plugin/` and `.claude-plugin/` are unverified packaging previews. Validation scripts live in `scripts/`, deterministic contracts in `tests/`, scenarios in `evals/`, and public architecture in `docs/architecture.md`.
 
 `reference/` contains ignored comparison clones. Learn from their implementation patterns, but check licenses and record substantial reuse in `NOTICE.md`.
 

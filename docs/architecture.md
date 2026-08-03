@@ -20,7 +20,7 @@ flowchart LR
   Decision -->|Yes| Ask["Ask one decision question"]
 ```
 
-`omd` uses native skill routing in v0.1 and remains directly invokable as `$omd`. It does not run from a lifecycle hook or after every edit. The host remains responsible for planning, coding, testing, debugging, and tool execution. OhMyDiff performs read-only analysis and asks a question only when a product or engineering decision cannot be resolved from evidence.
+`omd` uses native skill routing in v0.1 and remains directly invokable as `/omd`. It does not run from a lifecycle hook or after every edit. The host remains responsible for planning, coding, testing, debugging, and tool execution. OhMyDiff performs read-only analysis and asks a question only when a product or engineering decision cannot be resolved from evidence.
 
 ## Canonical Skill
 
