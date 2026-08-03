@@ -17,9 +17,10 @@ test('omd is the only canonical skill and links every policy', async () => {
   for (const retiredTerm of ['Ownership Defense', 'Ownership Review', 'teach-back', 'bypassed']) {
     assert.doesNotMatch(skill, new RegExp(retiredTerm, 'i'));
   }
-  assert.match(skill, /disable-model-invocation: true/);
+  assert.doesNotMatch(skill, /disable-model-invocation:/);
+  assert.match(skill, /Use after an AI-assisted implementation is complete/);
   assert.match(codexMetadata, /display_name: "OhMyDiff"/);
-  assert.match(codexMetadata, /allow_implicit_invocation: false/);
+  assert.doesNotMatch(codexMetadata, /allow_implicit_invocation:/);
   assert.match(codexMetadata, /Compare requested behavior with the final implementation/);
 });
 

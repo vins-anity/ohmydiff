@@ -20,7 +20,7 @@ flowchart LR
   Decision -->|Yes| Ask["Ask one decision question"]
 ```
 
-`/omd` is user-invoked in v0.1. The host remains responsible for planning, coding, testing, debugging, and tool execution. OhMyDiff performs read-only analysis and asks a question only when a product or engineering decision cannot be resolved from evidence.
+`omd` uses native skill routing in v0.1 and remains directly invokable as `$omd`. It does not run from a lifecycle hook or after every edit. The host remains responsible for planning, coding, testing, debugging, and tool execution. OhMyDiff performs read-only analysis and asks a question only when a product or engineering decision cannot be resolved from evidence.
 
 ## Canonical Skill
 
@@ -73,12 +73,12 @@ Cursor and Claude manifests contain no copied workflow, lifecycle interception, 
 
 Deterministic Node.js checks validate syntax, links, skill structure, package versions, single-source behavior, and scenario contracts. These checks prove package integrity, not model behavior.
 
-Codex is the only v0.1 behavioral E2E target. Its evaluations measure intent extraction, material-drift precision, hidden-impact usefulness, evidence mapping, review-hotspot quality, false positives, latency, and report completeness.
+Codex is the only v0.1 behavioral E2E target. Local manual acceptance has demonstrated plugin installation plus explicit and native skill selection; it is not a clean-session reliability claim. Future scored evaluations should measure intent extraction, material-drift precision, hidden-impact usefulness, evidence mapping, review-hotspot quality, false positives, latency, and report completeness.
 
 Claude can be validated locally for manifest correctness and skill discovery, following Superpowers' `--plugin-dir` approach. Without authenticated model access, OhMyDiff makes no Claude behavior claim. Cursor has the same packaging-preview boundary.
 
 ## Deferred
 
-No v0.1 hooks, persistent state, diff fingerprints, automatic activation, custom runtime, universal installer, fresh-context subagent, PR automation, or Antigravity package. Add one only after Codex evidence identifies a concrete missing capability.
+No v0.1 lifecycle hooks, persistent state, diff fingerprints, automatic post-edit execution, custom runtime, universal installer, fresh-context subagent, PR automation, or Antigravity package. Add one only after Codex evidence identifies a concrete missing capability.
 
 > **Preserve cheap portability. Concentrate proof.**

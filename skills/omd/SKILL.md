@@ -1,8 +1,7 @@
 ---
 name: omd
-description: Compare requested behavior with the final implementation, exposing material drift, hidden impact, missing evidence, and the code that deserves review first.
+description: Use after an AI-assisted implementation is complete, or when reviewing a branch or diff against a request, issue, plan, or spec. Compare requested behavior with the final implementation and expose material drift, hidden impact, missing evidence, and review hotspots.
 license: MIT
-disable-model-invocation: true
 ---
 
 # OhMyDiff
