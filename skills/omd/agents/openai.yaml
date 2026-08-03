@@ -3,5 +3,3 @@ interface:
   short_description: "Compare intent with the final diff"
   brand_color: "#C8FF5A"
   default_prompt: "Compare requested behavior with the final implementation and expose material drift."
-policy:
-  allow_implicit_invocation: false
