@@ -6,4 +6,10 @@ All notable changes will be documented here. This project follows [Semantic Vers
 
 ### Added
 
-- Initial advisory skills, deterministic core primitives, tests, evaluation fixtures, plugin metadata, architecture documentation, and open-source governance.
+- Canonical `omd` ownership skill with automatic Defense and Review selection.
+- Native plugin metadata for Codex desktop, Cursor, and Claude Code.
+- Behavioral fixtures, metadata validation, architecture documentation, and open-source governance.
+
+### Removed
+
+- Premature guarded state and fingerprint runtime from the advisory v0.1 surface.

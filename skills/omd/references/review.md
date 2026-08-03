@@ -12,4 +12,4 @@ Run against the diff that actually exists, not the implementation that was expec
 4. Ask for a corrected explanation only when a gap affects safe ownership. Use minimal guided discovery when needed.
 5. Finish with `owned`, `needs-clarification`, or explicit `bypassed`.
 
-When deterministic fingerprinting is available, an `owned` result applies only to the reviewed fingerprint. A consequential change makes the result stale. Without fingerprinting, state that the result is advisory.
+State that the result is advisory and applies only to the diff inspected during this review.

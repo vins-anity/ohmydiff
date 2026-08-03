@@ -4,7 +4,7 @@ Thank you for helping build a small, evidence-led ownership layer.
 
 ## Start with the boundary
 
-Core accepts work on Ownership Defense, Ownership Review, consequence policy, deterministic state, adapters, installation, and evaluation. General coding methodologies, agent personas, memory, dashboards, and unrelated skills belong elsewhere.
+Core accepts work on Ownership Defense, Ownership Review, consequence policy, native packaging, installation, and evaluation. General coding methodologies, agent personas, memory, dashboards, and unrelated skills belong elsewhere.
 
 ## Development workflow
 
@@ -15,7 +15,9 @@ Core accepts work on Ownership Defense, Ownership Review, consequence policy, de
 5. Run `npm run check`.
 6. Explain the evidence and limitations in the pull request.
 
-Use Conventional Commit subjects such as `feat: add review fingerprint` or `fix: recover corrupt state`.
+Use Node.js 22+ and the committed npm lockfile. Keep `skills/omd/` as the only behavioral source; host manifests may reference it but must not duplicate its prose.
+
+Use Conventional Commit subjects such as `feat: clarify review evidence` or `fix: route existing diffs to review`.
 
 ## Behavior-changing pull requests
 
@@ -33,4 +35,4 @@ AI assistance is welcome. Disclose the model and harness used, review every chan
 
 ## New adapters
 
-An adapter needs a current host owner, tool/event mapping, install and uninstall documentation, deterministic contract tests, a clean-session transcript, an acceptance receipt, and explicit limitations. Files existing on disk do not prove integration.
+An adapter needs a current host owner, capability mapping, install and uninstall documentation, deterministic contract tests, a clean-session transcript, an acceptance receipt, and explicit limitations. Prefer a native skill plugin. Add lifecycle code or generated instruction copies only when the host requires them, and protect every copy against drift. Files existing on disk do not prove integration.

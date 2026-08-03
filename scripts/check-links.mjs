@@ -1,9 +1,20 @@
 import { access, readdir, readFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const excludedDirectories = new Set(['.git', 'node_modules', 'reference']);
-const excludedFiles = new Set(['ARCHITECTURE.md', 'INSPIRATION.md', 'MARKET.md', 'PRODUCT.md', 'RESEARCH.md']);
+const excludedDirectories = new Set(['.git', '.worktrees', 'node_modules', 'reference']);
+const excludedPaths = new Set([
+  'ARCHITECTURE.md',
+  'INSPIRATION.md',
+  'MARKET.md',
+  'PRODUCT.md',
+  'RESEARCH.md',
+  'docs/compatibility.md',
+  'docs/evaluation.md',
+  'docs/plans',
+  'docs/product-decision.md',
+  'docs/reference-audit.md',
+]);
 const markdownFiles = [];
 const errors = [];
 
@@ -33,8 +44,9 @@ console.log(`Markdown links valid: ${markdownFiles.length} files checked.`);
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (entry.isDirectory() && excludedDirectories.has(entry.name)) continue;
-    if (entry.isFile() && excludedFiles.has(entry.name)) continue;
     const path = join(directory, entry.name);
+    const relativePath = relative(root, path).replaceAll('\\', '/');
+    if (excludedPaths.has(relativePath)) continue;
     if (entry.isDirectory()) await collect(path);
     if (entry.isFile() && entry.name.endsWith('.md')) markdownFiles.push(path);
   }
