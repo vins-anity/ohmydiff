@@ -1,0 +1,24 @@
+name: Adapter problem
+description: Report installation, activation, hook, or compatibility failures.
+title: "[adapter]: "
+labels: ["adapter"]
+body:
+  - type: input
+    id: surface
+    attributes:
+      label: Exact host surface and version
+      placeholder: "Codex desktop x.y.z on macOS 15"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: List install path, expected behavior, actual behavior, and clean-session result.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      description: Remove tokens, source, prompts, personal paths, and private data.

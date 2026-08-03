@@ -1,0 +1,26 @@
+# Private planning sources
+/ARCHITECTURE.md
+/INSPIRATION.md
+/MARKET.md
+/PRODUCT.md
+/RESEARCH.md
+/docs/plans/
+/docs/product-decision.md
+/docs/reference-audit.md
+/docs/compatibility.md
+/docs/evaluation.md
+
+# Local comparison repositories
+/reference/
+
+# Local OhMyDiff runtime state
+/.ohmydiff/
+
+# Dependencies and generated output
+/.worktrees/
+/skills-lock.json
+/node_modules/
+/coverage/
+/dist/
+*.log
+.DS_Store

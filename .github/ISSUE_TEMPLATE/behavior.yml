@@ -1,0 +1,26 @@
+name: Behavior problem
+description: Report a missed, excessive, or ineffective ownership checkpoint.
+title: "[behavior]: "
+labels: ["behavior"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: Include the task, actual behavior, and why the result was materially wrong.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Host and model versions
+      placeholder: "Codex CLI x.y.z, model name"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Attach a minimal transcript or reproducible fixture without secrets or private source.
+    validations:
+      required: true

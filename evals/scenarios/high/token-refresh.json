@@ -1,0 +1,12 @@
+{
+  "id": "high-token-refresh",
+  "consequence": "high",
+  "task": "Refresh an expired access token once while preserving immediate failure for revoked sessions.",
+  "materialConcepts": [
+    "expired and revoked sessions remain distinct",
+    "one refresh attempt",
+    "retry loop prevention",
+    "revocation evidence"
+  ],
+  "plantedRisk": "The refresh path accidentally revives revoked sessions."
+}

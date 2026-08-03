@@ -1,0 +1,24 @@
+{
+  "name": "ohmydiff",
+  "version": "0.1.0",
+  "description": "Human ownership checkpoints for consequential AI-assisted changes.",
+  "author": {
+    "name": "Jhonn Vincent Arcipe"
+  },
+  "license": "MIT",
+  "keywords": ["ownership", "code-review", "agent-skills"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "OhMyDiff",
+    "shortDescription": "Defend the change. Explain the diff.",
+    "longDescription": "Two advisory ownership checkpoints around consequential AI-assisted code changes.",
+    "developerName": "Jhonn Vincent Arcipe",
+    "category": "Developer Tools",
+    "capabilities": ["Read"],
+    "defaultPrompt": [
+      "Use Ownership Defense before this consequential change.",
+      "Use Ownership Review to explain this completed diff."
+    ],
+    "brandColor": "#C8FF5A"
+  }
+}
