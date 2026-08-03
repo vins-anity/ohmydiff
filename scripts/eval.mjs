@@ -22,6 +22,17 @@ export function buildBehaviorPlan(fixtures, repeats = 3) {
   );
 }
 
+export function buildRoutingPlan(corpus) {
+  return ['positive', 'negative', 'explicit'].flatMap((kind) =>
+    corpus[kind].map((prompt, index) => ({
+      id: `${kind}-${index + 1}`,
+      kind,
+      prompt,
+      expectedActivation: kind !== 'negative',
+    })),
+  );
+}
+
 export function extractFinalReport(jsonl) {
   let report = '';
   for (const line of jsonl.split('\n')) {
@@ -98,6 +109,17 @@ export function scoreBehaviorRuns(runs) {
   };
 }
 
+export function scoreRoutingRuns(runs) {
+  const positive = runs.filter(({ expectedActivation }) => expectedActivation);
+  const negative = runs.filter(({ expectedActivation }) => !expectedActivation);
+  return {
+    runCount: runs.length,
+    positiveRoutingRate: ratio(positive.filter(({ activated }) => activated).length, positive.length),
+    negativeFalseActivationRate: ratio(negative.filter(({ activated }) => activated).length, negative.length),
+    medianDurationMs: median(runs.map(({ durationMs }) => durationMs)),
+  };
+}
+
 export async function loadFixtures() {
   const fixtures = [];
   for (const consequence of await readdir(scenariosRoot, { withFileTypes: true })) {
@@ -115,7 +137,7 @@ async function main() {
   const [command, ...args] = process.argv.slice(2);
   if (command === 'behavior') return runBehavior(args);
   if (command === 'score') return runScore(args);
-  if (command === 'routing') throw new Error('Routing evaluations are added in the next launch phase.');
+  if (command === 'routing') return runRouting(args);
   throw new Error('Usage: node scripts/eval.mjs <behavior|routing|score> [--dry-run]');
 }
 
@@ -150,6 +172,7 @@ async function runBehavior(args) {
       }, false);
       const report = extractFinalReport(result.stdout);
       const record = {
+        suite: 'behavior',
         fixtureId: entry.fixture.id,
         arm: entry.arm,
         repeat: entry.repeat,
@@ -172,18 +195,79 @@ async function runBehavior(args) {
   }
 }
 
+async function runRouting(args) {
+  const corpus = JSON.parse(await readFile(join(root, 'evals', 'routing.json'), 'utf8'));
+  const plan = buildRoutingPlan(corpus);
+  if (args.includes('--dry-run')) {
+    console.log(JSON.stringify({
+      runs: plan.length,
+      positive: corpus.positive.length,
+      negative: corpus.negative.length,
+      explicit: corpus.explicit.length,
+    }, null, 2));
+    return;
+  }
+
+  const home = process.env.OMD_EVAL_OMD_HOME;
+  if (!home) throw new Error('Set OMD_EVAL_OMD_HOME to a dedicated directory authenticated with codex login and containing only OhMyDiff.');
+  const codex = process.env.OMD_EVAL_CODEX ?? 'codex';
+  const model = process.env.OMD_EVAL_MODEL ?? 'gpt-5.6-luna';
+  const codexVersion = run(codex, ['--version']).stdout.trim();
+  const commit = run('git', ['rev-parse', 'HEAD'], root).stdout.trim();
+  const fixture = (await loadFixtures()).find(({ id }) => id === 'fully-matched-implementation');
+  await mkdir(rawRoot, { recursive: true });
+
+  for (const entry of plan) {
+    console.log(`[routing ${entry.kind}] ${entry.id}`);
+    const directory = await materialize(fixture);
+    const started = Date.now();
+    try {
+      const result = run(codex, ['exec', '--json', '--ephemeral', '--ignore-rules', '--sandbox', 'read-only', '--model', model, entry.prompt], directory, {
+        ...process.env,
+        CODEX_HOME: home,
+      }, false);
+      const report = extractFinalReport(result.stdout);
+      const record = {
+        suite: 'routing',
+        ...entry,
+        promptVersion: commit,
+        codexVersion,
+        model,
+        platform: `${process.platform}-${process.arch}`,
+        durationMs: Date.now() - started,
+        outputTokens: findOutputTokens(result.stdout),
+        exitCode: result.status,
+        activated: /OHMYDIFF|No material behavior to compare\./i.test(report),
+        report,
+        stdout: result.stdout,
+        stderr: result.stderr,
+      };
+      await writeFile(join(rawRoot, `routing-${entry.id}.json`), `${JSON.stringify(record, null, 2)}\n`);
+      if (result.status !== 0) throw new Error(`${entry.id} failed; see ignored raw result`);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  }
+}
+
 async function runScore(args) {
   const input = resolve(option(args, '--input') ?? rawRoot);
   const fixtures = new Map((await loadFixtures()).map((fixture) => [fixture.id, fixture]));
-  const runs = [];
+  const behaviorRuns = [];
+  const routingRuns = [];
   for (const file of await readdir(input)) {
     if (!file.endsWith('.json')) continue;
     const raw = JSON.parse(await readFile(join(input, file), 'utf8'));
-    if (raw.arm !== 'omd') continue;
-    runs.push({ ...raw, fixture: fixtures.get(raw.fixtureId) });
+    if (raw.suite === 'routing') routingRuns.push(raw);
+    if ((raw.suite === 'behavior' || !raw.suite) && raw.arm === 'omd') {
+      behaviorRuns.push({ ...raw, fixture: fixtures.get(raw.fixtureId) });
+    }
   }
-  if (!runs.length || runs.some(({ fixture }) => !fixture)) throw new Error('No complete OhMyDiff behavior results found.');
-  const aggregate = scoreBehaviorRuns(runs);
+  if (!behaviorRuns.length || behaviorRuns.some(({ fixture }) => !fixture)) throw new Error('No complete OhMyDiff behavior results found.');
+  const aggregate = {
+    behavior: scoreBehaviorRuns(behaviorRuns),
+    ...(routingRuns.length ? { routing: scoreRoutingRuns(routingRuns) } : {}),
+  };
   const output = option(args, '--output');
   if (output) {
     await mkdir(dirname(resolve(output)), { recursive: true });

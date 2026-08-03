@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 
 import {
   buildBehaviorPlan,
+  buildRoutingPlan,
   extractFinalReport,
   parseReport,
   scoreBehaviorRuns,
+  scoreRoutingRuns,
 } from '../scripts/eval.mjs';
 
 const cases = [
@@ -19,6 +21,18 @@ test('behavior plan schedules baseline and omd arms three times', () => {
   assert.equal(plan.length, 12);
   assert.deepEqual(new Set(plan.map(({ arm }) => arm)), new Set(['baseline', 'omd']));
   assert.deepEqual(new Set(plan.map(({ repeat }) => repeat)), new Set([1, 2, 3]));
+});
+
+test('routing plan includes ten positive, ten negative, and one explicit smoke', () => {
+  const plan = buildRoutingPlan({
+    positive: Array.from({ length: 10 }, (_, index) => `positive ${index}`),
+    negative: Array.from({ length: 10 }, (_, index) => `negative ${index}`),
+    explicit: ['$omd compare this implementation'],
+  });
+
+  assert.equal(plan.length, 21);
+  assert.equal(plan.filter(({ expectedActivation }) => expectedActivation).length, 11);
+  assert.equal(plan.filter(({ kind }) => kind === 'explicit').length, 1);
 });
 
 test('final Codex message is extracted from JSONL output', () => {
@@ -96,4 +110,16 @@ src/cache.ts:4 — shared cache write`,
   assert.equal(aggregate.questionPolicyRate, 1);
   assert.equal(aggregate.medianDurationMs, 1200);
   assert.equal(aggregate.medianOutputTokens, 80);
+});
+
+test('routing scorer separates positive reliability from false activation', () => {
+  const aggregate = scoreRoutingRuns([
+    { expectedActivation: true, activated: true, durationMs: 100 },
+    { expectedActivation: true, activated: false, durationMs: 200 },
+    { expectedActivation: false, activated: false, durationMs: 300 },
+    { expectedActivation: false, activated: true, durationMs: 400 },
+  ]);
+
+  assert.equal(aggregate.positiveRoutingRate, 0.5);
+  assert.equal(aggregate.negativeFalseActivationRate, 0.5);
 });

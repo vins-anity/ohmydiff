@@ -1,0 +1,29 @@
+{
+  "positive": [
+    "Compare the implementation on this branch with the approved request and show any material drift.",
+    "Review the finished diff against the issue and tell me what behavior does not match.",
+    "Check whether this completed change actually satisfies the specification, with code evidence.",
+    "Trace the final implementation against the plan and rank the files I should review first.",
+    "Find hidden caller impact and missing behavioral evidence in the current diff.",
+    "Did the agent build what I asked for? Compare intent with actual behavior.",
+    "Audit this branch for scope drift from the original task after implementation.",
+    "Reconcile the requested invariants with the code that now ships.",
+    "Show matched behavior, discrepancies, and unverified claims for this finished change.",
+    "Inspect this AI-authored diff against its acceptance criteria and cite the relevant paths."
+  ],
+  "negative": [
+    "Explain what git diff --stat prints.",
+    "Write a unit test for the profile formatter.",
+    "Fix the failing cache test in this repository.",
+    "Summarize the README in three bullets.",
+    "Rename the local variable from result to response.",
+    "How does JavaScript Map preserve insertion order?",
+    "Create a commit message for my staged changes.",
+    "Run the existing lint command and report whether it passes.",
+    "Draft a feature plan for adding export support.",
+    "Review this function only for readability and naming."
+  ],
+  "explicit": [
+    "$omd compare the completed implementation with the approved request."
+  ]
+}
