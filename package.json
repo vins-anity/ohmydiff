@@ -7,7 +7,7 @@
   "license": "MIT",
   "author": "Jhonn Vincent Arcipe",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "check": "npm run lint && npm test",

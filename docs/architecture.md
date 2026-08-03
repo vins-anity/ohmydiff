@@ -1,68 +1,57 @@
 # Architecture
 
-OhMyDiff is a narrow ownership layer, not a coding harness. Skills carry semantic behavior; deterministic core modules carry state and fingerprint mechanics; adapters only translate host events, paths, and tool names.
+OhMyDiff is an advisory ownership workflow, not a coding harness. One canonical Agent Skill selects and runs the least disruptive checkpoint; each supported host only packages that behavior through its native plugin contract.
 
-## Component model
+## Components
 
 ```mermaid
 flowchart LR
-  Developer["Developer"] <--> Host["Existing coding host"]
-  Host --> Skills["Ownership Defense and Review skills"]
-  Skills --> Policies["Progressively loaded references"]
-  Host -. future event mapping .-> Adapter["Thin host adapter"]
-  Adapter --> Core["Deterministic state and fingerprint core"]
-  Core --> LocalState["Local .ohmydiff state"]
-  Evals["Behavior scenarios"] --> Skills
-  Tests["Node tests"] --> Core
+  Developer["Developer"] <--> Host["Codex, Cursor, or Claude Code"]
+  Host --> Package["Native host manifest"]
+  Package --> OMD["skills/omd/SKILL.md"]
+  OMD --> Defense["Defense policy"]
+  OMD --> Review["Review policy"]
+  OMD --> Rubric["Consequence and pass criteria"]
+  Fixtures["Behavior fixtures"] --> Checks["Node validation"]
+  Checks --> OMD
+  Checks --> Package
 ```
 
-The host remains responsible for repository inspection, planning, editing, testing, and execution. OhMyDiff owns only the before-change Defense and after-diff Review.
+The host owns repository inspection, tools, rendering, editing, and execution. OMD owns checkpoint selection, ownership questions, evidence comparison, and result language.
 
-## Ownership sequence
+## Checkpoint selection
 
 ```mermaid
-sequenceDiagram
-  participant D as Developer
-  participant O as OhMyDiff
-  participant H as Coding host
-  O->>H: Inspect repository facts
-  O->>D: Ask for intent, risk, and proof
-  D-->>O: Defend the decision
-  O-->>H: Pass or explicit bypass
-  H->>H: Implement and test
-  O->>H: Inspect final diff
-  O->>D: Ask for behavioral explanation
-  D-->>O: Explain risk and debugging path
-  O-->>H: Bind pass to fingerprint
+flowchart TD
+  Start["OMD invoked or matched"] --> Inspect["Inspect task, repository, and diff"]
+  Inspect --> Low{"Low consequence?"}
+  Low -->|Yes| Skip["not-required"]
+  Low -->|No| Diff{"Consequential diff exists?"}
+  Diff -->|Yes| Review["Ownership Review"]
+  Diff -->|No| Defense["Ownership Defense"]
+  Diff -->|Ambiguous| Ask["Ask one phase question"]
+  Ask --> Review
+  Ask --> Defense
 ```
 
-## State model
+Explicit `defend` and `review` requests override detection. Native structured choices are optional presentation; free-text teach-back is the portable ownership evidence. An explicit bypass is always reported as `bypassed`, never `owned`.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Idle
-  Idle --> DefenseRequired: consequential task
-  DefenseRequired --> ImplementationOpen: pass or bypass
-  ImplementationOpen --> ReviewRequired: mutation
-  ReviewRequired --> Owned: pass plus fingerprint
-  ReviewRequired --> Owned: explicit bypass
-  Owned --> ReviewRequired: changed fingerprint
-  Owned --> Idle: completion
-  DefenseRequired --> Idle: cancel
-  ImplementationOpen --> Idle: cancel
-```
+## Native packaging
 
-## Source-of-truth rules
+| Host | Manifest behavior |
+| --- | --- |
+| Codex desktop | `.codex-plugin/plugin.json` declares `skills/` and OpenAI interface metadata. |
+| Cursor IDE | `.cursor-plugin/plugin.json` declares `skills/` using Cursor's plugin schema. |
+| Claude Code | `.claude-plugin/plugin.json` provides identity; Claude discovers plugin-root `skills/` by convention. |
 
-- `skills/*/SKILL.md` and their references define behavior.
-- `core/*.mjs` defines deterministic mechanics and never calls a model.
-- `.codex-plugin/plugin.json` packages canonical skills without copying them.
-- Future adapters must declare unsupported events instead of inventing parity.
-- Runtime state is local, ignored, minimal, and contains no source, prompts, answers, transcripts, or secrets.
+The manifests share identity and version, not an identical schema. Behavioral prose must never be copied into them.
 
-## Delivery stages
+## Future adapters
 
-1. Prove explicit advisory workflows on controlled fixtures.
-2. Measure implicit activation accuracy and friction.
-3. Add one guarded adapter only after mutation coverage and bypass behavior pass clean-session acceptance tests.
-4. Add another host only with a maintainer, contract tests, install/uninstall proof, and a current receipt.
+A new host must fit one proven capability shape:
+
+1. Native skill plugin: package the canonical skill.
+2. In-process lifecycle plugin: add the smallest adapter required by the host.
+3. Instructions-only surface: generate a compact fallback, label it instruction-tier, and protect it with drift tests.
+
+No adapter ships without a maintainer, contract tests, installation and uninstall proof, a clean-session receipt, and explicit limitations. Guarded hooks and persistent state remain deferred until advisory pilot evidence justifies enforcement.

@@ -2,34 +2,53 @@
 
 > **AI wrote the diff. You own what ships.**
 
-OhMyDiff is an early open-source experiment for keeping developers attached to consequential AI-assisted changes. It adds two focused checkpoints without replacing the coding agent, test suite, or engineering workflow:
+OhMyDiff (`omd`) is a small ownership checkpoint for consequential AI-assisted code changes. It works beside your coding agent instead of replacing it:
 
-- **Ownership Defense**: state the intended behavior, important risk, and proving evidence before implementation.
-- **Ownership Review**: explain the actual behavioral diff and debugging path before completion.
+- **Ownership Defense** asks you to state the intended behavior, important risk, and proving evidence before implementation.
+- **Ownership Review** asks you to explain the actual behavioral diff and first debugging path before completion.
 
-The current repository is a runnable advisory foundation. It includes portable Agent Skills, deterministic state and fingerprint primitives, evaluation fixtures, and a local Codex plugin package. It does **not** yet claim that guarded enforcement or any host integration is verified.
+OMD inspects repository facts itself. You reason about the decision. Low-consequence work exits quickly with `not-required`.
 
-## Quick start
+## Try the local plugin
 
-Requirements: Node.js 20+ and npm.
+The repository is pre-release. Until marketplace publication, clone it and use each host's local plugin flow:
+
+| Surface | Local loading | Invoke |
+| --- | --- | --- |
+| Codex desktop | Add this checkout as a personal marketplace, install **OhMyDiff**, then start a new task | `$omd` |
+| Cursor IDE | Link or copy this checkout to `~/.cursor/plugins/local/ohmydiff`, then reload the window | `/omd` |
+| Claude Code | Run `claude --plugin-dir /absolute/path/to/ohmydiff` | `/ohmydiff:omd` |
+
+Use `omd defend` or `omd review` to override automatic checkpoint selection.
+
+### Defense example
+
+```text
+OMD · Ownership Defense
+
+In your own words, what behavior must change, and what must remain unchanged?
+```
+
+### Review example
+
+```text
+OMD · Ownership Review
+
+Describe what the system now does differently. Do not list files—explain the behavioral delta.
+```
+
+Native choices may classify risk or navigate context, but free-text teach-back remains the ownership evidence. When native question UI is unavailable, the same interaction continues in chat.
+
+## Development
+
+Requirements: Node.js 22+ and npm.
 
 ```sh
 npm ci
 npm run check
+npm run test:coverage
 ```
 
-For repo-local skill discovery, compatible hosts can load the skills from `skills/`. Codex plugin metadata is available at `.codex-plugin/plugin.json`; see [compatibility status](docs/compatibility.md) before treating any surface as supported.
+The launch surfaces remain **experimental** until each passes installation, discovery, explicit and automatic activation, phase selection, fallback, and uninstall checks in clean sessions. Files existing on disk do not prove support.
 
-## Architecture
-
-Behavior stays in `skills/`. Deterministic, host-neutral primitives stay in `core/`. Future adapters may translate lifecycle events and tools, but cannot rewrite the checkpoint behavior.
-
-See [architecture and diagrams](docs/architecture.md), [product decision](docs/product-decision.md), [reference audit](docs/reference-audit.md), [evaluation method](docs/evaluation.md), and [contribution rules](CONTRIBUTING.md).
-
-## Project status
-
-OhMyDiff is pre-release. The product thesis is worth testing, but utility is not proven until controlled evaluations show better observable ownership with tolerable friction and real users keep it enabled.
-
-## License
-
-MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+See [architecture](docs/architecture.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), and the [MIT license](LICENSE).

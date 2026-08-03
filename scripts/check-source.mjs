@@ -1,11 +1,11 @@
 import { readdir } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { extname, join, relative, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const files = [];
 
-for (const directory of ['core', 'scripts', 'tests']) {
+for (const directory of ['scripts', 'tests']) {
   await collect(join(root, directory), files);
 }
 

@@ -13,9 +13,6 @@
 # Local comparison repositories
 /reference/
 
-# Local OhMyDiff runtime state
-/.ohmydiff/
-
 # Dependencies and generated output
 /.worktrees/
 /skills-lock.json
