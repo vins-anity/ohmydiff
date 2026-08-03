@@ -64,6 +64,10 @@ test('native plugin metadata stays aligned without copying behavior', async () =
   assert.equal('skills' in claude, false);
   assert.equal('hooks' in claude, false);
 
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const example = readme.match(/```text\nOHMYDIFF[\s\S]*?```/)?.[0] ?? '';
+  for (const heading of ['REQUESTED', 'ACTUAL', 'REVIEW FIRST']) assert.match(example, new RegExp(heading));
+
   for (const unsupportedAdapter of ['.cursor/rules', '.clinerules', '.kiro', '.opencode', '.qoder']) {
     await assert.rejects(access(new URL(`../${unsupportedAdapter}`, import.meta.url)));
   }
@@ -81,6 +85,6 @@ test('public marketplace installs the root plugin from the canonical Git source'
   assert.deepEqual(marketplace.plugins[0].source, {
     source: 'url',
     url: 'https://github.com/vins-anity/ohmydiff.git',
-    ref: 'main',
+    ref: 'c6f51ce16951d48a9f75813c6719caa956c3fe57',
   });
 });

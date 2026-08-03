@@ -4,8 +4,6 @@ All notable changes will be documented here. This project follows [Semantic Vers
 
 ## [Unreleased]
 
-## [0.1.0-alpha.1] - 2026-08-03
-
 ### Added
 
 - Evidence-backed intent-to-diff reports covering matched behavior, material drift, hidden impact, unverified claims, and review hotspots.
