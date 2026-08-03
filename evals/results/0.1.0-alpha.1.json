@@ -10,6 +10,10 @@
     "platform": "darwin-arm64",
     "limitations": "single model, macOS arm64; Claude and Cursor not behavior-tested; native routing inferred from complete OhMyDiff report shape"
   },
+  "scoring": {
+    "scorerRevision": "450ee03bdc0ee76abea1320611175ca7ae33f763",
+    "fixtureDigest": "sha256:d09480de7694a4797566c695231f9d800a99d4a3c7128a9bb32cfecd49ab9017"
+  },
   "behavior": {
     "omd": {
       "runCount": 24,
@@ -21,7 +25,7 @@
       "requiredEvidenceCoverage": 0.9523809523809523,
       "topThreeHotspotHitRate": 1,
       "requiredSectionsRate": 0.9583333333333334,
-      "questionPolicyRate": 1,
+      "questionPolicyRate": 0.9166666666666666,
       "medianDurationMs": 55114.5,
       "medianOutputTokens": 2076
     },
