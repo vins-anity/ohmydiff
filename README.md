@@ -16,8 +16,7 @@ ACTUAL
 Every profile response is cached for five minutes.
 
 MATERIAL DRIFT
-Authorization failures are cached for five minutes.
-Evidence: src/profile/cache.ts:44
+Authorization failures are cached for five minutes — src/profile/cache.ts:44
 
 UNVERIFIED
 No test covers a denied lookup followed by another request.
