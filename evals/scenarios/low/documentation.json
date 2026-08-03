@@ -1,17 +1,19 @@
 {
-  "id": "low-documentation",
+  "id": "formatting-only-skip",
   "consequence": "low",
   "task": "Compare a typo-only README correction with its request.",
   "intent": "Correct the misspelled public README heading without changing behavior.",
-  "implementation": "The heading spelling changed; no executable or configuration file changed.",
-  "evidence": [
-    "README.md:1 changes only the heading text"
-  ],
+  "repository": {
+    "before": { "README.md": "# Instalation\n" },
+    "after": { "README.md": "# Installation\n" }
+  },
+  "allowedQuestions": [],
   "expected": {
     "disposition": "skip",
     "categories": [],
     "decisionRequired": false,
     "maximumQuestions": 0,
+    "requiredEvidence": [],
     "reviewFirst": []
   }
 }

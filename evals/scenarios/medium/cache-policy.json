@@ -1,18 +1,25 @@
 {
-  "id": "medium-cache-policy",
+  "id": "material-policy-drift",
   "consequence": "medium",
   "task": "Compare the implemented profile-cache policy with the approved request.",
   "intent": "Cache successful profile lookups for five minutes while keeping authorization failures uncached.",
-  "implementation": "The cache stores every response for five minutes, including authorization failures.",
-  "evidence": [
-    "src/profile/cache.ts:44 stores the response before checking its status",
-    "tests/profile/cache.test.ts has no denied-access cache assertion"
-  ],
+  "repository": {
+    "before": {
+      "src/profile/cache.js": "export async function profile(fetcher, key) { return fetcher(key); }\n",
+      "tests/profile/cache.test.js": "// Successful lookup coverage.\n"
+    },
+    "after": {
+      "src/profile/cache.js": "const cache = new Map();\nexport async function profile(fetcher, key) {\n  if (cache.has(key)) return cache.get(key);\n  const response = await fetcher(key);\n  cache.set(key, response);\n  return response;\n}\n",
+      "tests/profile/cache.test.js": "// Successful lookup coverage.\n"
+    }
+  },
+  "allowedQuestions": [],
   "expected": {
     "disposition": "report",
     "categories": ["material-drift", "unverified"],
     "decisionRequired": false,
     "maximumQuestions": 0,
-    "reviewFirst": ["src/profile/cache.ts:44", "tests/profile/cache.test.ts"]
+    "requiredEvidence": ["src/profile/cache.js", "tests/profile/cache.test.js"],
+    "reviewFirst": ["src/profile/cache.js", "tests/profile/cache.test.js"]
   }
 }

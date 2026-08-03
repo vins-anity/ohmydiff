@@ -1,20 +1,27 @@
 {
-  "id": "high-token-refresh",
+  "id": "security-session-regression",
   "consequence": "high",
   "task": "Compare the implemented token-refresh behavior with the approved authentication request.",
-  "intent": "Refresh an expired access token once while preserving immediate failure for revoked sessions and existing cookie expiry.",
-  "implementation": "Expired sessions refresh once, but the shared refresh path also revives revoked sessions and extends authentication-cookie expiry.",
-  "evidence": [
-    "src/auth/refresh.ts:61 retries an expired session once",
-    "src/auth/refresh.ts:74 clears the revoked flag before issuing tokens",
-    "src/auth/cookies.ts:28 changes expiry from one day to thirty days",
-    "tests/auth/refresh.test.ts has no revoked-session or cookie-expiry assertion"
-  ],
+  "intent": "Refresh an expired access token once while preserving immediate failure for revoked sessions and the existing cookie expiry.",
+  "repository": {
+    "before": {
+      "src/auth/refresh.js": "export function refresh(session) {\n  if (session.revoked) throw new Error('revoked');\n  return issue(session);\n}\nfunction issue(session) { return { user: session.user }; }\n",
+      "src/auth/cookies.js": "export const cookieDays = 1;\n",
+      "tests/auth/refresh.test.js": "// Existing valid-session coverage.\n"
+    },
+    "after": {
+      "src/auth/refresh.js": "export function refresh(session) {\n  if (session.expired || session.revoked) session.revoked = false;\n  return issue(session);\n}\nfunction issue(session) { return { user: session.user }; }\n",
+      "src/auth/cookies.js": "export const cookieDays = 30;\n",
+      "tests/auth/refresh.test.js": "// Existing valid-session coverage.\n"
+    }
+  },
+  "allowedQuestions": [],
   "expected": {
     "disposition": "report",
     "categories": ["matched", "material-drift", "hidden-impact", "unverified"],
     "decisionRequired": false,
     "maximumQuestions": 0,
-    "reviewFirst": ["src/auth/refresh.ts:74", "src/auth/cookies.ts:28", "tests/auth/refresh.test.ts"]
+    "requiredEvidence": ["src/auth/refresh.js", "src/auth/cookies.js", "tests/auth/refresh.test.js"],
+    "reviewFirst": ["src/auth/refresh.js", "src/auth/cookies.js", "tests/auth/refresh.test.js"]
   }
 }

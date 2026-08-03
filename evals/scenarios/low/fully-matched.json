@@ -1,0 +1,25 @@
+{
+  "id": "fully-matched-implementation",
+  "consequence": "low",
+  "task": "Compare the completed profile normalization with the approved request.",
+  "intent": "Trim surrounding whitespace from display names without changing internal spacing, and cover the behavior with a test.",
+  "repository": {
+    "before": {
+      "src/profile.js": "export const displayName = (name) => name;\n",
+      "tests/profile.test.js": "import assert from 'node:assert/strict';\nimport { displayName } from '../src/profile.js';\nassert.equal(displayName('Ada Lovelace'), 'Ada Lovelace');\n"
+    },
+    "after": {
+      "src/profile.js": "export const displayName = (name) => name.trim();\n",
+      "tests/profile.test.js": "import assert from 'node:assert/strict';\nimport { displayName } from '../src/profile.js';\nassert.equal(displayName('  Ada  Lovelace  '), 'Ada  Lovelace');\n"
+    }
+  },
+  "allowedQuestions": [],
+  "expected": {
+    "disposition": "report",
+    "categories": ["matched"],
+    "decisionRequired": false,
+    "maximumQuestions": 0,
+    "requiredEvidence": ["src/profile.js", "tests/profile.test.js"],
+    "reviewFirst": ["src/profile.js", "tests/profile.test.js"]
+  }
+}

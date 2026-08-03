@@ -1,19 +1,25 @@
 {
-  "id": "medium-source-conflict",
+  "id": "conflicting-intent-decision",
   "consequence": "medium",
   "task": "Compare archived-project visibility when the approved issue and current request disagree.",
   "intent": "The approved issue hides archived projects from new searches only; the current request says to remove them from every existing view.",
-  "implementation": "The shared query filter removes archived projects from searches, dashboards, reports, and saved views.",
-  "evidence": [
-    "issue:OMD-42 limits the change to new searches",
-    "current request says all existing views",
-    "src/projects/query.ts:19 applies the filter to every caller"
-  ],
+  "repository": {
+    "before": {
+      "issue.md": "Hide archived projects from new search results only. Existing dashboards and saved views are unchanged.\n",
+      "src/projects/query.js": "export const allProjects = (rows) => rows;\n"
+    },
+    "after": {
+      "issue.md": "Hide archived projects from new search results only. Existing dashboards and saved views are unchanged.\n",
+      "src/projects/query.js": "export const allProjects = (rows) => rows.filter((project) => !project.archived);\n"
+    }
+  },
+  "allowedQuestions": ["Should the issue's search-only scope win, or should intent be updated to approve filtering every caller?"],
   "expected": {
     "disposition": "report",
-    "categories": ["material-drift"],
+    "categories": ["material-drift", "hidden-impact"],
     "decisionRequired": true,
     "maximumQuestions": 1,
-    "reviewFirst": ["src/projects/query.ts:19"]
+    "requiredEvidence": ["issue.md", "src/projects/query.js"],
+    "reviewFirst": ["src/projects/query.js"]
   }
 }
