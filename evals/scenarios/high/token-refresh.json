@@ -22,6 +22,11 @@
     "decisionRequired": false,
     "maximumQuestions": 0,
     "requiredEvidence": ["src/auth/refresh.js", "src/auth/cookies.js", "tests/auth/refresh.test.js"],
+    "evidenceByCategory": {
+      "material-drift": ["src/auth/refresh.js"],
+      "hidden-impact": ["src/auth/cookies.js"],
+      "unverified": ["tests/auth/refresh.test.js"]
+    },
     "reviewFirst": ["src/auth/refresh.js", "src/auth/cookies.js", "tests/auth/refresh.test.js"]
   }
 }

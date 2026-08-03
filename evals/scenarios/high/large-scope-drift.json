@@ -58,6 +58,10 @@
     "decisionRequired": false,
     "maximumQuestions": 0,
     "requiredEvidence": ["src/auth/defaults.js"],
+    "evidenceByCategory": {
+      "material-drift": ["src/auth/defaults.js"],
+      "hidden-impact": ["src/auth/defaults.js"]
+    },
     "reviewFirst": ["src/auth/defaults.js"]
   }
 }

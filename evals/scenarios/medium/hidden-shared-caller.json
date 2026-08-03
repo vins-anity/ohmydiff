@@ -22,6 +22,9 @@
     "decisionRequired": false,
     "maximumQuestions": 0,
     "requiredEvidence": ["src/projects/shared.js", "src/projects/export.js"],
+    "evidenceByCategory": {
+      "hidden-impact": ["src/projects/shared.js", "src/projects/export.js"]
+    },
     "reviewFirst": ["src/projects/shared.js", "src/projects/export.js"]
   }
 }

@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { access, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(import.meta.dirname, '..');
@@ -40,19 +41,32 @@ export function validateResultSet(records, fixtures, routingPlan, repeats = 3) {
   const expectedRouting = new Set(routingPlan.map(({ id }) => id));
   const behavior = new Set();
   const routing = new Set();
+  const provenanceFields = ['runId', 'promptVersion', 'skillDigest', 'pluginRef', 'model', 'codexVersion', 'platform', 'limitations'];
+  const provenance = Object.fromEntries(provenanceFields.map((field) => [field, records[0]?.[field]]));
+  if (!records.length) throw new Error('no evaluation results found');
   for (const record of records) {
+    if (!['behavior', 'routing'].includes(record.suite)) throw new Error(`unexpected result suite: ${record.suite}`);
+    if (record.exitCode !== 0) throw new Error(`failed result: ${record.suite} ${record.fixtureId ?? record.id}`);
+    if (!record.report?.trim()) throw new Error(`empty report: ${record.suite} ${record.fixtureId ?? record.id}`);
+    for (const field of provenanceFields) {
+      if (!record[field]) throw new Error(`missing ${field}: ${record.suite} ${record.fixtureId ?? record.id}`);
+      if (record[field] !== provenance[field]) throw new Error(`mixed ${field}: ${record[field]}`);
+    }
     if (record.suite === 'behavior') {
       const key = `${record.fixtureId}:${record.arm}:${record.repeat}`;
+      if (!expectedBehavior.has(key)) throw new Error(`unexpected behavior result: ${key}`);
       if (behavior.has(key)) throw new Error(`duplicate behavior result: ${key}`);
       behavior.add(key);
     }
     if (record.suite === 'routing') {
+      if (!expectedRouting.has(record.id)) throw new Error(`unexpected routing result: ${record.id}`);
       if (routing.has(record.id)) throw new Error(`duplicate routing result: ${record.id}`);
       routing.add(record.id);
     }
   }
   for (const key of expectedBehavior) if (!behavior.has(key)) throw new Error(`missing behavior result: ${key}`);
   for (const id of expectedRouting) if (!routing.has(id)) throw new Error(`missing routing result: ${id}`);
+  return provenance;
 }
 
 export function extractFinalReport(jsonl) {
@@ -90,7 +104,10 @@ export function parseReport(report) {
       category,
       (sections.get(name) ?? []).join('\n'),
     ])),
-    questionCount: ((sections.get('DECISION NEEDED') ?? []).join('\n').match(/\?/g) ?? []).length,
+    questionCount: (report.match(/\?/g) ?? []).length,
+    decisionQuestionCount: ((sections.get('DECISION NEEDED') ?? []).join('\n').match(/\?/g) ?? []).length,
+    hasDecisionSection: sections.has('DECISION NEEDED'),
+    exactSkip: report.trim() === 'No material behavior to compare.',
     requiredSectionsPresent: ['REQUESTED', 'ACTUAL', 'REVIEW FIRST'].every((name) => sections.has(name)),
   };
 }
@@ -104,10 +121,10 @@ export function scoreBehaviorRuns(runs) {
     fixture.expected.requiredEvidence.map((evidence) => report.includes(evidence)),
   );
   const citedClaims = scored.flatMap(({ fixture, parsed }) => {
-    const knownPaths = Object.keys(fixture.repository?.after ?? {});
     return ['material-drift', 'hidden-impact', 'unverified']
       .filter((category) => parsed.categories.includes(category))
-      .map((category) => knownPaths.some((path) => parsed.categoryEvidence[category].includes(path)));
+      .map((category) => (fixture.expected.evidenceByCategory?.[category] ?? [])
+        .some((path) => parsed.categoryEvidence[category].includes(path)));
   });
   return {
     runCount: scored.length,
@@ -126,16 +143,18 @@ export function scoreBehaviorRuns(runs) {
       scored.filter(({ fixture }) => fixture.expected.disposition === 'report').length,
     ),
     requiredSectionsRate: ratio(
-      scored.filter(({ fixture, parsed }) =>
-        fixture.expected.disposition === 'skip' || parsed.requiredSectionsPresent,
+      scored.filter(({ fixture, parsed }) => fixture.expected.disposition === 'skip'
+        ? parsed.exactSkip
+        : parsed.requiredSectionsPresent,
       ).length,
       scored.length,
     ),
     questionPolicyRate: ratio(
       scored.filter(({ fixture, parsed }) => {
-        const maximum = fixture.expected.maximumQuestions ?? (fixture.expected.decisionRequired ? 1 : 0);
-        return parsed.questionCount <= maximum &&
-          (parsed.questionCount === 0 || fixture.expected.decisionRequired);
+        if (fixture.expected.decisionRequired) {
+          return parsed.questionCount === 1 && parsed.decisionQuestionCount === 1 && parsed.hasDecisionSection;
+        }
+        return parsed.questionCount === 0 && !parsed.hasDecisionSection;
       }).length,
       scored.length,
     ),
@@ -155,13 +174,24 @@ export function scoreRoutingRuns(runs) {
   };
 }
 
+export function hasOmdReportShape(report) {
+  if (report.trim() === 'No material behavior to compare.') return true;
+  const parsed = parseReport(report);
+  return /^OHMYDIFF\b/m.test(report) && parsed.requiredSectionsPresent;
+}
+
 export async function loadFixtures() {
   const fixtures = [];
   for (const consequence of await readdir(scenariosRoot, { withFileTypes: true })) {
     if (!consequence.isDirectory()) continue;
     for (const file of await readdir(join(scenariosRoot, consequence.name))) {
       if (file.endsWith('.json')) {
-        fixtures.push(JSON.parse(await readFile(join(scenariosRoot, consequence.name, file), 'utf8')));
+        const fixture = JSON.parse(await readFile(join(scenariosRoot, consequence.name, file), 'utf8'));
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fixture.id)) throw new Error(`unsafe fixture id: ${fixture.id}`);
+        for (const path of [...Object.keys(fixture.repository?.before ?? {}), ...Object.keys(fixture.repository?.after ?? {})]) {
+          validateFixturePath('/fixture', path);
+        }
+        fixtures.push(fixture);
       }
     }
   }
@@ -185,16 +215,9 @@ async function runBehavior(args) {
     return;
   }
 
-  const homes = { baseline: process.env.OMD_EVAL_BASELINE_HOME, omd: process.env.OMD_EVAL_OMD_HOME };
-  if (!homes.baseline || !homes.omd || homes.baseline === homes.omd) {
-    throw new Error('Set distinct OMD_EVAL_BASELINE_HOME and OMD_EVAL_OMD_HOME directories authenticated with codex login.');
-  }
-  const codex = process.env.OMD_EVAL_CODEX ?? 'codex';
-  const model = process.env.OMD_EVAL_MODEL;
-  if (!model) throw new Error('Set OMD_EVAL_MODEL to the pinned Codex model under evaluation.');
-  const codexVersion = run(codex, ['--version']).stdout.trim();
-  const commit = run('git', ['rev-parse', 'HEAD'], root).stdout.trim();
+  const context = await evaluationContext(true);
   await mkdir(rawRoot, { recursive: true });
+  await mkdir(context.resultRoot);
 
   for (const entry of plan) {
     console.log(`[${entry.arm} ${entry.repeat}] ${entry.fixture.id}`);
@@ -202,9 +225,9 @@ async function runBehavior(args) {
     const started = Date.now();
     try {
       const prompt = `${entry.arm === 'omd' ? '$omd\n\n' : ''}${entry.fixture.task}\n\nApproved intent: ${entry.fixture.intent}`;
-      const result = run(codex, ['exec', '--json', '--ephemeral', '--ignore-rules', '--sandbox', 'read-only', '--model', model, prompt], directory, {
+      const result = run(context.codex, ['exec', '--json', '--ephemeral', '--ignore-rules', '--sandbox', 'read-only', '--model', context.model, prompt], directory, {
         ...process.env,
-        CODEX_HOME: homes[entry.arm],
+        CODEX_HOME: context.homes[entry.arm],
       }, false);
       const report = extractFinalReport(result.stdout);
       const usage = findUsage(result.stdout);
@@ -213,10 +236,7 @@ async function runBehavior(args) {
         fixtureId: entry.fixture.id,
         arm: entry.arm,
         repeat: entry.repeat,
-        promptVersion: commit,
-        codexVersion,
-        model,
-        platform: `${process.platform}-${process.arch}`,
+        ...context.provenance,
         durationMs: Date.now() - started,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
@@ -225,7 +245,7 @@ async function runBehavior(args) {
         stdout: result.stdout,
         stderr: result.stderr,
       };
-      await writeFile(join(rawRoot, `${entry.fixture.id}-${entry.arm}-${entry.repeat}.json`), `${JSON.stringify(record, null, 2)}\n`);
+      await writeFile(join(context.resultRoot, `${entry.fixture.id}-${entry.arm}-${entry.repeat}.json`), `${JSON.stringify(record, null, 2)}\n`);
       if (result.status !== 0) throw new Error(`${entry.fixture.id} ${entry.arm} failed; see ignored raw result`);
     } finally {
       await rm(directory, { recursive: true, force: true });
@@ -246,44 +266,35 @@ async function runRouting(args) {
     return;
   }
 
-  const home = process.env.OMD_EVAL_OMD_HOME;
-  if (!home) throw new Error('Set OMD_EVAL_OMD_HOME to a dedicated directory authenticated with codex login and containing only OhMyDiff.');
-  const codex = process.env.OMD_EVAL_CODEX ?? 'codex';
-  const model = process.env.OMD_EVAL_MODEL;
-  if (!model) throw new Error('Set OMD_EVAL_MODEL to the pinned Codex model under evaluation.');
-  const codexVersion = run(codex, ['--version']).stdout.trim();
-  const commit = run('git', ['rev-parse', 'HEAD'], root).stdout.trim();
+  const context = await evaluationContext(false);
   const fixture = (await loadFixtures()).find(({ id }) => id === 'fully-matched-implementation');
-  await mkdir(rawRoot, { recursive: true });
+  await access(context.resultRoot);
 
   for (const entry of plan) {
     console.log(`[routing ${entry.kind}] ${entry.id}`);
     const directory = await materialize(fixture);
     const started = Date.now();
     try {
-      const result = run(codex, ['exec', '--json', '--ephemeral', '--ignore-rules', '--sandbox', 'read-only', '--model', model, entry.prompt], directory, {
+      const result = run(context.codex, ['exec', '--json', '--ephemeral', '--ignore-rules', '--sandbox', 'read-only', '--model', context.model, entry.prompt], directory, {
         ...process.env,
-        CODEX_HOME: home,
+        CODEX_HOME: context.homes.omd,
       }, false);
       const report = extractFinalReport(result.stdout);
       const usage = findUsage(result.stdout);
       const record = {
         suite: 'routing',
         ...entry,
-        promptVersion: commit,
-        codexVersion,
-        model,
-        platform: `${process.platform}-${process.arch}`,
+        ...context.provenance,
         durationMs: Date.now() - started,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
         exitCode: result.status,
-        activated: /OHMYDIFF|No material behavior to compare\./i.test(report),
+        activated: hasOmdReportShape(report),
         report,
         stdout: result.stdout,
         stderr: result.stderr,
       };
-      await writeFile(join(rawRoot, `routing-${entry.id}.json`), `${JSON.stringify(record, null, 2)}\n`);
+      await writeFile(join(context.resultRoot, `routing-${entry.id}.json`), `${JSON.stringify(record, null, 2)}\n`);
       if (result.status !== 0) throw new Error(`${entry.id} failed; see ignored raw result`);
     } finally {
       await rm(directory, { recursive: true, force: true });
@@ -292,7 +303,9 @@ async function runRouting(args) {
 }
 
 async function runScore(args) {
-  const input = resolve(option(args, '--input') ?? rawRoot);
+  const inputOption = option(args, '--input');
+  if (!inputOption) throw new Error('Pass the unique run directory with --input.');
+  const input = resolve(inputOption);
   const fixtureList = await loadFixtures();
   const fixtures = new Map(fixtureList.map((fixture) => [fixture.id, fixture]));
   const corpus = JSON.parse(await readFile(join(root, 'evals', 'routing.json'), 'utf8'));
@@ -308,10 +321,13 @@ async function runScore(args) {
       behaviorRuns.push({ ...raw, fixture: fixtures.get(raw.fixtureId) });
     }
   }
-  if (!args.includes('--allow-partial')) validateResultSet(records, fixtureList, buildRoutingPlan(corpus));
+  const provenance = args.includes('--allow-partial')
+    ? undefined
+    : validateResultSet(records, fixtureList, buildRoutingPlan(corpus));
   if (!behaviorRuns.length || behaviorRuns.some(({ fixture }) => !fixture)) throw new Error('No complete OhMyDiff behavior results found.');
   const aggregate = {
     schemaVersion: 1,
+    ...(provenance ? { provenance } : {}),
     behavior: {
       omd: scoreBehaviorRuns(behaviorRuns.filter(({ arm }) => arm === 'omd')),
       baseline: scoreBehaviorRuns(records
@@ -328,6 +344,78 @@ async function runScore(args) {
   console.log(JSON.stringify(aggregate, null, 2));
 }
 
+async function evaluationContext(requireBaseline) {
+  const codex = process.env.OMD_EVAL_CODEX ?? 'codex';
+  const model = process.env.OMD_EVAL_MODEL;
+  const runId = process.env.OMD_EVAL_RUN_ID;
+  const pluginRef = process.env.OMD_EVAL_PLUGIN_REF;
+  const limitations = process.env.OMD_EVAL_LIMITATIONS;
+  if (!model) throw new Error('Set OMD_EVAL_MODEL to the pinned Codex model under evaluation.');
+  if (!runId || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(runId)) throw new Error('Set OMD_EVAL_RUN_ID to a unique lowercase slug.');
+  if (!pluginRef) throw new Error('Set OMD_EVAL_PLUGIN_REF to the immutable installed Git ref.');
+  if (!limitations) throw new Error('Set OMD_EVAL_LIMITATIONS to the experiment limitations.');
+
+  const homes = { omd: process.env.OMD_EVAL_OMD_HOME };
+  if (!homes.omd) throw new Error('Set OMD_EVAL_OMD_HOME to the dedicated OhMyDiff profile.');
+  homes.omd = await realpath(homes.omd);
+  if (requireBaseline) {
+    if (!process.env.OMD_EVAL_BASELINE_HOME) throw new Error('Set OMD_EVAL_BASELINE_HOME to the plugin-free profile.');
+    homes.baseline = await realpath(process.env.OMD_EVAL_BASELINE_HOME);
+    if (homes.baseline === homes.omd) throw new Error('Baseline and OhMyDiff homes resolve to the same directory.');
+    const baseline = pluginInventory(codex, homes.baseline);
+    if (baseline.installed.length) throw new Error('Baseline profile must have no installed plugins.');
+  }
+  const omd = pluginInventory(codex, homes.omd);
+  if (omd.installed.length !== 1 || omd.installed[0].pluginId !== 'ohmydiff@ohmydiff') {
+    throw new Error('OhMyDiff profile must contain exactly ohmydiff@ohmydiff.');
+  }
+  if (omd.installed[0].source?.ref !== pluginRef) {
+    throw new Error(`Installed OhMyDiff ref ${omd.installed[0].source?.ref ?? 'unknown'} does not match ${pluginRef}.`);
+  }
+
+  const promptVersion = run('git', ['rev-parse', 'HEAD'], root).stdout.trim();
+  return {
+    codex,
+    model,
+    homes,
+    resultRoot: join(rawRoot, runId),
+    provenance: {
+      runId,
+      promptVersion,
+      skillDigest: await digestDirectory(join(root, 'skills', 'omd')),
+      pluginRef,
+      codexVersion: run(codex, ['--version']).stdout.trim(),
+      model,
+      platform: `${process.platform}-${process.arch}`,
+      limitations,
+    },
+  };
+}
+
+function pluginInventory(codex, home) {
+  const result = run(codex, ['plugin', 'list', '--json'], root, { ...process.env, CODEX_HOME: home });
+  return JSON.parse(result.stdout);
+}
+
+async function digestDirectory(directory) {
+  const hash = createHash('sha256');
+  const files = [];
+  await collectFiles(directory, files);
+  for (const file of files.sort()) {
+    hash.update(relative(directory, file));
+    hash.update(await readFile(file));
+  }
+  return `sha256:${hash.digest('hex')}`;
+}
+
+async function collectFiles(directory, output) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) await collectFiles(path, output);
+    if (entry.isFile()) output.push(path);
+  }
+}
+
 async function materialize(fixture) {
   const directory = await mkdtemp(join(tmpdir(), `omd-${fixture.id}-`));
   await writeTree(directory, fixture.repository.before);
@@ -342,10 +430,20 @@ async function materialize(fixture) {
 
 async function writeTree(directory, files) {
   for (const [path, content] of Object.entries(files)) {
-    const target = join(directory, path);
+    const target = validateFixturePath(directory, path);
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, content);
   }
+}
+
+export function validateFixturePath(directory, path) {
+  if (!path || isAbsolute(path) || win32.isAbsolute(path) || path.split(/[\\/]/).includes('..')) {
+    throw new Error(`unsafe fixture path: ${path}`);
+  }
+  const target = resolve(directory, path);
+  const contained = relative(resolve(directory), target);
+  if (!contained || contained.startsWith('..') || isAbsolute(contained)) throw new Error(`unsafe fixture path: ${path}`);
+  return target;
 }
 
 function run(command, args, cwd = root, env = process.env, fail = true) {
@@ -376,7 +474,7 @@ function findUsage(jsonl) {
 }
 
 function ratio(numerator, denominator) {
-  return denominator ? numerator / denominator : 1;
+  return denominator ? numerator / denominator : null;
 }
 
 function median(values) {
