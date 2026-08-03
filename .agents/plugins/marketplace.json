@@ -9,7 +9,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/vins-anity/ohmydiff.git",
-        "ref": "main"
+        "ref": "c6f51ce16951d48a9f75813c6719caa956c3fe57"
       },
       "policy": {
         "installation": "AVAILABLE",

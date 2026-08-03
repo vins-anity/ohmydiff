@@ -12,6 +12,9 @@ OHMYDIFF
 REQUESTED
 Cache successful profile lookups. Keep authorization failures uncached.
 
+ACTUAL
+Every profile response is cached for five minutes.
+
 MATERIAL DRIFT
 Authorization failures are cached for five minutes.
 Evidence: src/profile/cache.ts:44
@@ -54,7 +57,7 @@ codex plugin remove ohmydiff@ohmydiff
 codex plugin marketplace remove ohmydiff
 ```
 
-The repository is pre-release. A manifest and passing unit tests do not establish behavioral support; published claims require current Codex acceptance evidence.
+The repository is pre-release. These commands are for alpha acceptance until a GitHub prerelease is published. A manifest and passing unit tests do not establish behavioral support; published claims require current Codex acceptance evidence.
 
 ## Packaging previews
 
