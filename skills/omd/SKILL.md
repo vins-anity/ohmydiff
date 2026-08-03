@@ -1,27 +1,23 @@
 ---
 name: omd
-description: Use OhMyDiff before consequential AI-assisted implementation or after a consequential diff exists to verify developer ownership of behavior, risk, evidence, and debugging paths.
+description: Compare requested behavior with the final implementation, exposing material drift, hidden impact, missing evidence, and the code that deserves review first.
 license: MIT
 ---
 
 # OhMyDiff
 
-Inspect repository evidence before asking the developer to reason. Use the least disruptive ownership checkpoint that fits.
+Produce a read-only, evidence-backed discrepancy report. The agent performs the analysis; the developer intervenes only when the evidence exposes an unresolved product or engineering decision.
 
-## Select the checkpoint
+## Workflow
 
-1. Honor an explicit `defend` or `review` request.
-2. When a consequential diff exists, run Ownership Review from [the review workflow](references/review.md).
-3. Before a consequential change exists, run Ownership Defense from [the defense workflow](references/defense.md).
-4. For low-consequence work, return `not-required` with one short reason.
-5. If Defense versus Review remains ambiguous after inspection, ask one choice question.
+1. **Capture:** Reconstruct a small intent contract from [the available intent sources](references/intent-sources.md): goal, expected behavior, invariants, non-goals, and expected evidence.
+2. **Trace:** Inspect the final diff, state the comparison range, and trace enough callers, contracts, side effects, tests, and command results to explain actual behavior. Treat implementation summaries and passing-test claims as claims to verify.
+3. **Compare:** Apply [the comparison rubric](references/comparison-rubric.md) to distinguish matched behavior, material drift, hidden impact, and unverified claims. Omit speculative findings that lack a concrete trace.
+4. **Surface:** Follow [the report format](references/report-format.md). Cite `path:line`, a test, a command result, or an explicitly missing test for every material finding. Rank the smallest set of review hotspots.
+5. **Decide:** Ask one question only when a material conflict or drift requires a human choice. Present concrete alternatives derived from the evidence.
 
-Begin with `OMD · Ownership Defense` or `OMD · Ownership Review` so the developer immediately understands what is happening.
+For formatting, typo, generated-lockfile, mechanical rename, or read-only work with no material behavioral effect, return `No material behavior to compare.` and stop.
 
-Use native structured choices for classification when available. Require free-text teach-back for ownership evidence. Fall back to ordinary chat without weakening the workflow.
+## Completion
 
-Apply [the consequence rubric](references/consequence.md) and [the pass criteria](references/pass-criteria.md). Ask one useful question at a time, correct only material gaps, and stop when another question would not change behavior, risk, evidence, or the result.
-
-Do not ask the developer to recite facts that repository inspection can establish. Do not reveal the full explanation before the developer attempts it. Treat `I don't know` as a request for guided discovery, not failure.
-
-An explicit bypass returns `bypassed`, never `owned`.
+Finish when the requested and actual behavior are stated, every material discrepancy is evidence-linked, important unsupported claims are marked, and review hotspots are ranked. The report assesses the change, never the developer.
