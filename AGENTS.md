@@ -18,7 +18,8 @@ Use Node.js 22+ with npm and the committed lockfile:
 npm ci                 # install the locked environment
 npm run check          # run source, link, skill, metadata, and test checks
 npm test               # run node:test contracts
-npm run test:coverage  # include built-in coverage output
+npm run eval:behavior -- --dry-run  # validate the 48-run behavior plan
+npm run eval:routing -- --dry-run   # validate the routing corpus
 ```
 
 Run `git diff --check` before committing.

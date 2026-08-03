@@ -13,9 +13,9 @@ What changed, and what was deliberately left out?
 - [ ] Baseline and changed behavior are attached when skill behavior changed
 - [ ] Host/model versions and token or friction impact are documented when relevant
 
-## Ownership
+## Provenance
 
 - AI assistance used: <!-- model and harness, or none -->
 - Human reviewer: <!-- required for behavior changes -->
-- [ ] I reviewed and can explain every changed line
+- [ ] I reviewed every changed line and its evidence
 - [ ] No unsupported compatibility or outcome claim was added

@@ -155,7 +155,8 @@ async function runBehavior(args) {
     throw new Error('Set distinct OMD_EVAL_BASELINE_HOME and OMD_EVAL_OMD_HOME directories authenticated with codex login.');
   }
   const codex = process.env.OMD_EVAL_CODEX ?? 'codex';
-  const model = process.env.OMD_EVAL_MODEL ?? 'gpt-5.6-luna';
+  const model = process.env.OMD_EVAL_MODEL;
+  if (!model) throw new Error('Set OMD_EVAL_MODEL to the pinned Codex model under evaluation.');
   const codexVersion = run(codex, ['--version']).stdout.trim();
   const commit = run('git', ['rev-parse', 'HEAD'], root).stdout.trim();
   await mkdir(rawRoot, { recursive: true });
@@ -211,7 +212,8 @@ async function runRouting(args) {
   const home = process.env.OMD_EVAL_OMD_HOME;
   if (!home) throw new Error('Set OMD_EVAL_OMD_HOME to a dedicated directory authenticated with codex login and containing only OhMyDiff.');
   const codex = process.env.OMD_EVAL_CODEX ?? 'codex';
-  const model = process.env.OMD_EVAL_MODEL ?? 'gpt-5.6-luna';
+  const model = process.env.OMD_EVAL_MODEL;
+  if (!model) throw new Error('Set OMD_EVAL_MODEL to the pinned Codex model under evaluation.');
   const codexVersion = run(codex, ['--version']).stdout.trim();
   const commit = run('git', ['rev-parse', 'HEAD'], root).stdout.trim();
   const fixture = (await loadFixtures()).find(({ id }) => id === 'fully-matched-implementation');
