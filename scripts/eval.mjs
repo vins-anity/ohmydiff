@@ -459,8 +459,8 @@ export function validateFixturePath(directory, path) {
   return target;
 }
 
-function run(command, args, cwd = root, env = process.env, fail = true) {
-  const result = spawnSync(command, args, { cwd, env, encoding: 'utf8' });
+export function run(command, args, cwd = root, env = process.env, fail = true) {
+  const result = spawnSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   if (result.error) throw result.error;
   if (fail && result.status !== 0) throw new Error(result.stderr || `${command} exited ${result.status}`);
   return result;
