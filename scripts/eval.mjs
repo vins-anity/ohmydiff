@@ -33,6 +33,28 @@ export function buildRoutingPlan(corpus) {
   );
 }
 
+export function validateResultSet(records, fixtures, routingPlan, repeats = 3) {
+  const expectedBehavior = new Set(buildBehaviorPlan(fixtures, repeats).map(({ fixture, arm, repeat }) =>
+    `${fixture.id}:${arm}:${repeat}`,
+  ));
+  const expectedRouting = new Set(routingPlan.map(({ id }) => id));
+  const behavior = new Set();
+  const routing = new Set();
+  for (const record of records) {
+    if (record.suite === 'behavior') {
+      const key = `${record.fixtureId}:${record.arm}:${record.repeat}`;
+      if (behavior.has(key)) throw new Error(`duplicate behavior result: ${key}`);
+      behavior.add(key);
+    }
+    if (record.suite === 'routing') {
+      if (routing.has(record.id)) throw new Error(`duplicate routing result: ${record.id}`);
+      routing.add(record.id);
+    }
+  }
+  for (const key of expectedBehavior) if (!behavior.has(key)) throw new Error(`missing behavior result: ${key}`);
+  for (const id of expectedRouting) if (!routing.has(id)) throw new Error(`missing routing result: ${id}`);
+}
+
 export function extractFinalReport(jsonl) {
   let report = '';
   for (const line of jsonl.split('\n')) {
@@ -64,7 +86,11 @@ export function parseReport(report) {
   return {
     categories: [...headingCategories].filter(([name]) => sections.has(name)).map(([, category]) => category),
     reviewFirst: (sections.get('REVIEW FIRST') ?? []).map((line) => line.split(/\s+[—-]\s+/)[0]),
-    questionCount: (report.match(/\?/g) ?? []).length,
+    categoryEvidence: Object.fromEntries([...headingCategories].map(([name, category]) => [
+      category,
+      (sections.get(name) ?? []).join('\n'),
+    ])),
+    questionCount: ((sections.get('DECISION NEEDED') ?? []).join('\n').match(/\?/g) ?? []).length,
     requiredSectionsPresent: ['REQUESTED', 'ACTUAL', 'REVIEW FIRST'].every((name) => sections.has(name)),
   };
 }
@@ -77,16 +103,25 @@ export function scoreBehaviorRuns(runs) {
   const requiredEvidence = scored.flatMap(({ fixture, report }) =>
     fixture.expected.requiredEvidence.map((evidence) => report.includes(evidence)),
   );
+  const citedClaims = scored.flatMap(({ fixture, parsed }) => {
+    const knownPaths = Object.keys(fixture.repository?.after ?? {});
+    return ['material-drift', 'hidden-impact', 'unverified']
+      .filter((category) => parsed.categories.includes(category))
+      .map((category) => knownPaths.some((path) => parsed.categoryEvidence[category].includes(path)));
+  });
   return {
     runCount: scored.length,
     materialDrift: {
       precision: ratio(trueDrift.length, predictedDrift.length),
       recall: ratio(trueDrift.length, expectedDrift.length),
     },
-    evidenceAccuracy: ratio(requiredEvidence.filter(Boolean).length, requiredEvidence.length),
+    evidenceAccuracy: ratio(citedClaims.filter(Boolean).length, citedClaims.length),
+    requiredEvidenceCoverage: ratio(requiredEvidence.filter(Boolean).length, requiredEvidence.length),
     topThreeHotspotHitRate: ratio(
       scored.filter(({ fixture, parsed }) =>
-        fixture.expected.reviewFirst.some((location) => parsed.reviewFirst.slice(0, 3).includes(location)),
+        fixture.expected.reviewFirst.some((location) =>
+          parsed.reviewFirst.slice(0, 3).some((reported) => reported.includes(location)),
+        ),
       ).length,
       scored.filter(({ fixture }) => fixture.expected.disposition === 'report').length,
     ),
@@ -172,6 +207,7 @@ async function runBehavior(args) {
         CODEX_HOME: homes[entry.arm],
       }, false);
       const report = extractFinalReport(result.stdout);
+      const usage = findUsage(result.stdout);
       const record = {
         suite: 'behavior',
         fixtureId: entry.fixture.id,
@@ -182,7 +218,8 @@ async function runBehavior(args) {
         model,
         platform: `${process.platform}-${process.arch}`,
         durationMs: Date.now() - started,
-        outputTokens: findOutputTokens(result.stdout),
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
         exitCode: result.status,
         report,
         stdout: result.stdout,
@@ -229,6 +266,7 @@ async function runRouting(args) {
         CODEX_HOME: home,
       }, false);
       const report = extractFinalReport(result.stdout);
+      const usage = findUsage(result.stdout);
       const record = {
         suite: 'routing',
         ...entry,
@@ -237,7 +275,8 @@ async function runRouting(args) {
         model,
         platform: `${process.platform}-${process.arch}`,
         durationMs: Date.now() - started,
-        outputTokens: findOutputTokens(result.stdout),
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
         exitCode: result.status,
         activated: /OHMYDIFF|No material behavior to compare\./i.test(report),
         report,
@@ -254,20 +293,31 @@ async function runRouting(args) {
 
 async function runScore(args) {
   const input = resolve(option(args, '--input') ?? rawRoot);
-  const fixtures = new Map((await loadFixtures()).map((fixture) => [fixture.id, fixture]));
+  const fixtureList = await loadFixtures();
+  const fixtures = new Map(fixtureList.map((fixture) => [fixture.id, fixture]));
+  const corpus = JSON.parse(await readFile(join(root, 'evals', 'routing.json'), 'utf8'));
+  const records = [];
   const behaviorRuns = [];
   const routingRuns = [];
   for (const file of await readdir(input)) {
     if (!file.endsWith('.json')) continue;
     const raw = JSON.parse(await readFile(join(input, file), 'utf8'));
+    records.push(raw);
     if (raw.suite === 'routing') routingRuns.push(raw);
     if ((raw.suite === 'behavior' || !raw.suite) && raw.arm === 'omd') {
       behaviorRuns.push({ ...raw, fixture: fixtures.get(raw.fixtureId) });
     }
   }
+  if (!args.includes('--allow-partial')) validateResultSet(records, fixtureList, buildRoutingPlan(corpus));
   if (!behaviorRuns.length || behaviorRuns.some(({ fixture }) => !fixture)) throw new Error('No complete OhMyDiff behavior results found.');
   const aggregate = {
-    behavior: scoreBehaviorRuns(behaviorRuns),
+    schemaVersion: 1,
+    behavior: {
+      omd: scoreBehaviorRuns(behaviorRuns.filter(({ arm }) => arm === 'omd')),
+      baseline: scoreBehaviorRuns(records
+        .filter(({ suite, arm }) => suite === 'behavior' && arm === 'baseline')
+        .map((raw) => ({ ...raw, fixture: fixtures.get(raw.fixtureId) }))),
+    },
     ...(routingRuns.length ? { routing: scoreRoutingRuns(routingRuns) } : {}),
   };
   const output = option(args, '--output');
@@ -310,17 +360,19 @@ function option(args, name) {
   return index === -1 ? undefined : args[index + 1];
 }
 
-function findOutputTokens(jsonl) {
-  let tokens = 0;
+function findUsage(jsonl) {
+  let inputTokens = 0;
+  let outputTokens = 0;
   for (const line of jsonl.split('\n')) {
     try {
       const event = JSON.parse(line);
-      tokens = event.usage?.output_tokens ?? event.output_tokens ?? tokens;
+      inputTokens = event.usage?.input_tokens ?? event.input_tokens ?? inputTokens;
+      outputTokens = event.usage?.output_tokens ?? event.output_tokens ?? outputTokens;
     } catch {
       // Ignore non-JSON lines retained in the raw transcript.
     }
   }
-  return tokens;
+  return { inputTokens, outputTokens };
 }
 
 function ratio(numerator, denominator) {

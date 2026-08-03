@@ -12,7 +12,7 @@
   "localValidation": {
     "behaviorPlan": "pass",
     "routingPlan": "pass",
-    "nodeTests": 12
+    "nodeTests": 13
   },
   "behavior": null,
   "routing": null,
