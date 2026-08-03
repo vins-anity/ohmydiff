@@ -2,7 +2,7 @@
   "name": "ohmydiff",
   "version": "0.1.0",
   "private": true,
-  "description": "Human ownership checkpoints for AI-assisted code changes.",
+  "description": "Intent-to-diff verification for AI-assisted code changes.",
   "type": "module",
   "license": "MIT",
   "author": "Jhonn Vincent Arcipe",
