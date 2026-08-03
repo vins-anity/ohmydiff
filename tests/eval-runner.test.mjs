@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve } from 'node:path';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 import {
   buildBehaviorPlan,
@@ -12,6 +14,7 @@ import {
   scoreRoutingRuns,
   validateResultSet,
   validateFixturePath,
+  validatePluginInventory,
 } from '../scripts/eval.mjs';
 
 const cases = [
@@ -118,6 +121,23 @@ src/cache.ts:4 — shared cache write`,
   assert.equal(aggregate.medianOutputTokens, 80);
 });
 
+test('evidence accuracy penalizes unsupported claims within a valid category', () => {
+  const fixture = {
+    expected: {
+      disposition: 'report', categories: ['material-drift'], decisionRequired: false,
+      maximumQuestions: 0, requiredEvidence: ['src/cache.ts:4'],
+      evidenceByCategory: { 'material-drift': ['src/cache.ts:4'] }, reviewFirst: ['src/cache.ts:4'],
+    },
+    repository: { after: { 'src/cache.ts': 'cache.set(key, response);' } },
+  };
+  const aggregate = scoreBehaviorRuns([{
+    arm: 'omd', fixture, durationMs: 1, outputTokens: 1,
+    report: 'REQUESTED\nX\nACTUAL\nY\nMATERIAL DRIFT\nsrc/cache.ts:4 caches failures.\nUnrelated unsupported claim.\nREVIEW FIRST\nsrc/cache.ts:4',
+  }]);
+
+  assert.equal(aggregate.evidenceAccuracy, 0.5);
+});
+
 test('result validation rejects missing or duplicate benchmark runs', () => {
   const fixture = { id: 'only-case' };
   const provenance = {
@@ -173,11 +193,14 @@ test('question policy requires exactly one decision question and rejects questio
       maximumQuestions: 1, requiredEvidence: [], evidenceByCategory: {}, reviewFirst: [],
     },
     repository: { after: {} },
+    allowedQuestions: ['Choose A or B?'],
   };
   const base = { arm: 'omd', fixture, durationMs: 1, outputTokens: 1 };
 
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ' }]).questionPolicyRate, 0);
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nWhy?\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nChoose?' }]).questionPolicyRate, 0);
+  assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nChoose A or B?' }]).questionPolicyRate, 1);
+  assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nUnrelated?' }]).questionPolicyRate, 0);
 });
 
 test('skip fixtures require the exact no-material response', () => {
@@ -205,4 +228,25 @@ test('routing activation requires a complete omd-shaped report or exact skip', (
   assert.equal(hasOmdReportShape('I recommend OhMyDiff.'), false);
   assert.equal(hasOmdReportShape('No material behavior to compare.'), true);
   assert.equal(hasOmdReportShape('OHMYDIFF\nREQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nfile.js'), true);
+});
+
+test('plugin provenance requires canonical source, immutable ref, and installed skill digest', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'omd-plugin-'));
+  const skill = join(home, 'plugins', 'cache', 'ohmydiff', 'ohmydiff', '0.1.0-alpha.1', 'skills', 'omd');
+  await mkdir(skill, { recursive: true });
+  await writeFile(join(skill, 'SKILL.md'), 'canonical');
+  const inventory = { installed: [{
+    pluginId: 'ohmydiff@ohmydiff', version: '0.1.0-alpha.1',
+    source: { url: 'https://github.com/vins-anity/ohmydiff.git', ref: 'a'.repeat(40) },
+  }] };
+  try {
+    const digest = await validatePluginInventory(inventory, home, 'a'.repeat(40));
+    assert.match(digest, /^sha256:/);
+    await assert.rejects(validatePluginInventory(inventory, home, 'main'), /immutable/);
+    await assert.rejects(validatePluginInventory({ installed: [{
+      ...inventory.installed[0], source: { ...inventory.installed[0].source, url: 'https://example.invalid/repo.git' },
+    }] }, home, 'a'.repeat(40)), /canonical source/);
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
 });

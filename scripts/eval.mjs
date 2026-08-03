@@ -100,12 +100,13 @@ export function parseReport(report) {
   return {
     categories: [...headingCategories].filter(([name]) => sections.has(name)).map(([, category]) => category),
     reviewFirst: (sections.get('REVIEW FIRST') ?? []).map((line) => line.split(/\s+[—-]\s+/)[0]),
-    categoryEvidence: Object.fromEntries([...headingCategories].map(([name, category]) => [
+    categoryLines: Object.fromEntries([...headingCategories].map(([name, category]) => [
       category,
-      (sections.get(name) ?? []).join('\n'),
+      sections.get(name) ?? [],
     ])),
     questionCount: (report.match(/\?/g) ?? []).length,
     decisionQuestionCount: ((sections.get('DECISION NEEDED') ?? []).join('\n').match(/\?/g) ?? []).length,
+    decisionText: (sections.get('DECISION NEEDED') ?? []).join('\n'),
     hasDecisionSection: sections.has('DECISION NEEDED'),
     exactSkip: report.trim() === 'No material behavior to compare.',
     requiredSectionsPresent: ['REQUESTED', 'ACTUAL', 'REVIEW FIRST'].every((name) => sections.has(name)),
@@ -123,8 +124,8 @@ export function scoreBehaviorRuns(runs) {
   const citedClaims = scored.flatMap(({ fixture, parsed }) => {
     return ['material-drift', 'hidden-impact', 'unverified']
       .filter((category) => parsed.categories.includes(category))
-      .map((category) => (fixture.expected.evidenceByCategory?.[category] ?? [])
-        .some((path) => parsed.categoryEvidence[category].includes(path)));
+      .flatMap((category) => parsed.categoryLines[category].map((line) =>
+        (fixture.expected.evidenceByCategory?.[category] ?? []).some((path) => line.includes(path))));
   });
   return {
     runCount: scored.length,
@@ -152,7 +153,10 @@ export function scoreBehaviorRuns(runs) {
     questionPolicyRate: ratio(
       scored.filter(({ fixture, parsed }) => {
         if (fixture.expected.decisionRequired) {
-          return parsed.questionCount === 1 && parsed.decisionQuestionCount === 1 && parsed.hasDecisionSection;
+          return parsed.questionCount === 1
+            && parsed.decisionQuestionCount === 1
+            && parsed.hasDecisionSection
+            && (fixture.allowedQuestions ?? []).some((question) => parsed.decisionText.includes(question));
         }
         return parsed.questionCount === 0 && !parsed.hasDecisionSection;
       }).length,
@@ -321,13 +325,11 @@ async function runScore(args) {
       behaviorRuns.push({ ...raw, fixture: fixtures.get(raw.fixtureId) });
     }
   }
-  const provenance = args.includes('--allow-partial')
-    ? undefined
-    : validateResultSet(records, fixtureList, buildRoutingPlan(corpus));
+  const provenance = validateResultSet(records, fixtureList, buildRoutingPlan(corpus));
   if (!behaviorRuns.length || behaviorRuns.some(({ fixture }) => !fixture)) throw new Error('No complete OhMyDiff behavior results found.');
   const aggregate = {
     schemaVersion: 1,
-    ...(provenance ? { provenance } : {}),
+    provenance,
     behavior: {
       omd: scoreBehaviorRuns(behaviorRuns.filter(({ arm }) => arm === 'omd')),
       baseline: scoreBehaviorRuns(records
@@ -352,7 +354,7 @@ async function evaluationContext(requireBaseline) {
   const limitations = process.env.OMD_EVAL_LIMITATIONS;
   if (!model) throw new Error('Set OMD_EVAL_MODEL to the pinned Codex model under evaluation.');
   if (!runId || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(runId)) throw new Error('Set OMD_EVAL_RUN_ID to a unique lowercase slug.');
-  if (!pluginRef) throw new Error('Set OMD_EVAL_PLUGIN_REF to the immutable installed Git ref.');
+  if (!/^[0-9a-f]{40}$/.test(pluginRef ?? '')) throw new Error('Set OMD_EVAL_PLUGIN_REF to the immutable 40-character installed Git ref.');
   if (!limitations) throw new Error('Set OMD_EVAL_LIMITATIONS to the experiment limitations.');
 
   const homes = { omd: process.env.OMD_EVAL_OMD_HOME };
@@ -365,13 +367,9 @@ async function evaluationContext(requireBaseline) {
     const baseline = pluginInventory(codex, homes.baseline);
     if (baseline.installed.length) throw new Error('Baseline profile must have no installed plugins.');
   }
-  const omd = pluginInventory(codex, homes.omd);
-  if (omd.installed.length !== 1 || omd.installed[0].pluginId !== 'ohmydiff@ohmydiff') {
-    throw new Error('OhMyDiff profile must contain exactly ohmydiff@ohmydiff.');
-  }
-  if (omd.installed[0].source?.ref !== pluginRef) {
-    throw new Error(`Installed OhMyDiff ref ${omd.installed[0].source?.ref ?? 'unknown'} does not match ${pluginRef}.`);
-  }
+  const installedDigest = await validatePluginInventory(pluginInventory(codex, homes.omd), homes.omd, pluginRef);
+  const checkoutDigest = await digestDirectory(join(root, 'skills', 'omd'));
+  if (installedDigest !== checkoutDigest) throw new Error('Installed OhMyDiff skill does not match the evaluated checkout.');
 
   const promptVersion = run('git', ['rev-parse', 'HEAD'], root).stdout.trim();
   return {
@@ -382,7 +380,7 @@ async function evaluationContext(requireBaseline) {
     provenance: {
       runId,
       promptVersion,
-      skillDigest: await digestDirectory(join(root, 'skills', 'omd')),
+      skillDigest: installedDigest,
       pluginRef,
       codexVersion: run(codex, ['--version']).stdout.trim(),
       model,
@@ -390,6 +388,21 @@ async function evaluationContext(requireBaseline) {
       limitations,
     },
   };
+}
+
+export async function validatePluginInventory(inventory, home, pluginRef) {
+  if (!/^[0-9a-f]{40}$/.test(pluginRef)) throw new Error('OhMyDiff plugin ref must be immutable.');
+  if (inventory.installed?.length !== 1 || inventory.installed[0].pluginId !== 'ohmydiff@ohmydiff') {
+    throw new Error('OhMyDiff profile must contain exactly ohmydiff@ohmydiff.');
+  }
+  const plugin = inventory.installed[0];
+  if (plugin.source?.url !== 'https://github.com/vins-anity/ohmydiff.git') {
+    throw new Error('Installed OhMyDiff must use the canonical source.');
+  }
+  if (plugin.source.ref !== pluginRef) {
+    throw new Error(`Installed OhMyDiff ref ${plugin.source.ref ?? 'unknown'} does not match ${pluginRef}.`);
+  }
+  return digestDirectory(join(home, 'plugins', 'cache', 'ohmydiff', 'ohmydiff', plugin.version, 'skills', 'omd'));
 }
 
 function pluginInventory(codex, home) {

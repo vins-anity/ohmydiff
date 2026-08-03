@@ -32,7 +32,7 @@ DECISION NEEDED
 
 Always include `Requested`, `Actual`, and `Review first` for a material change. Omit any optional section with no supported content; do not fill it with generic reassurance. If no material drift exists, the matched behavior and change brief remain the useful output.
 
-Write for behavior first and implementation second. Every discrepancy cites `path:line`, a named test, a command result, or an explicitly missing test. Distinguish “not verified” from “incorrect.”
+Write for behavior first and implementation second. Put each discrepancy on its own line, with that line citing `path:line`, a named test, a command result, or an explicitly missing test. Distinguish “not verified” from “incorrect.”
 
 Keep `Review first` to the smallest useful set, normally one to five locations. Explain why each location controls a decision, shared behavior, or unsupported claim.
 

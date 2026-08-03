@@ -67,6 +67,8 @@ test('native plugin metadata stays aligned without copying behavior', async () =
   const readme = (await readFile(new URL('../README.md', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   const example = readme.match(/```text\nOHMYDIFF[\s\S]*?```/)?.[0] ?? '';
   for (const heading of ['REQUESTED', 'ACTUAL', 'REVIEW FIRST']) assert.match(example, new RegExp(heading));
+  const evaluator = await readFile(new URL('../scripts/eval.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(evaluator, /allow-partial/);
 
   for (const unsupportedAdapter of ['.cursor/rules', '.clinerules', '.kiro', '.opencode', '.qoder']) {
     await assert.rejects(access(new URL(`../${unsupportedAdapter}`, import.meta.url)));
