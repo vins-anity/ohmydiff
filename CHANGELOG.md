@@ -4,6 +4,8 @@ All notable changes will be documented here. This project follows [Semantic Vers
 
 ## [Unreleased]
 
+## [0.1.0-alpha.1] - 2026-08-03
+
 ### Added
 
 - Evidence-backed intent-to-diff reports covering matched behavior, material drift, hidden impact, unverified claims, and review hotspots.
@@ -13,4 +15,4 @@ All notable changes will be documented here. This project follows [Semantic Vers
 ### Removed
 
 - The two developer-question ceremonies, comprehension checks, pass/fail results, and automatic lifecycle activation.
-- Premature guarded state and fingerprint runtime from the v0.1 surface.
+- Premature lifecycle state and fingerprint runtime from the v0.1 surface.

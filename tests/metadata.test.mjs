@@ -38,10 +38,14 @@ test('omd is the only canonical skill and links every policy', async () => {
 
 test('native plugin metadata stays aligned without copying behavior', async () => {
   const packageManifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const lockfile = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
   const codex = JSON.parse(await readFile(new URL('../.codex-plugin/plugin.json', import.meta.url), 'utf8'));
   const cursor = JSON.parse(await readFile(new URL('../.cursor-plugin/plugin.json', import.meta.url), 'utf8'));
   const claude = JSON.parse(await readFile(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
 
+  assert.equal(packageManifest.version, '0.1.0-alpha.1');
+  assert.equal(lockfile.version, packageManifest.version);
+  assert.equal(lockfile.packages[''].version, packageManifest.version);
   for (const plugin of [codex, cursor, claude]) {
     assert.equal(plugin.name, 'ohmydiff');
     assert.equal(plugin.version, packageManifest.version);

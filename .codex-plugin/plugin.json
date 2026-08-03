@@ -1,6 +1,6 @@
 {
   "name": "ohmydiff",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.1",
   "description": "Intent-to-diff verification for AI-assisted code changes.",
   "author": {
     "name": "Jhonn Vincent Arcipe"
