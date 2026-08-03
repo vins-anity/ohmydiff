@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ohmydiff",
+  "description": "Intent-to-diff verification for AI-assisted code changes.",
+  "owner": {
+    "name": "Jhonn Vincent Arcipe"
+  },
+  "plugins": [
+    {
+      "name": "ohmydiff",
+      "description": "Compare approved intent with implemented behavior and evidence.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

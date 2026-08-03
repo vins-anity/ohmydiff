@@ -42,6 +42,9 @@ test('native plugin metadata stays aligned without copying behavior', async () =
   const codex = JSON.parse(await readFile(new URL('../.codex-plugin/plugin.json', import.meta.url), 'utf8'));
   const cursor = JSON.parse(await readFile(new URL('../.cursor-plugin/plugin.json', import.meta.url), 'utf8'));
   const claude = JSON.parse(await readFile(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
+  const claudeMarketplace = JSON.parse(
+    await readFile(new URL('../.claude-plugin/marketplace.json', import.meta.url), 'utf8'),
+  );
 
   assert.equal(packageManifest.version, '0.1.0-alpha.1');
   assert.equal(lockfile.version, packageManifest.version);
@@ -63,6 +66,10 @@ test('native plugin metadata stays aligned without copying behavior', async () =
   assert.equal('hooks' in cursor, false);
   assert.equal('skills' in claude, false);
   assert.equal('hooks' in claude, false);
+  assert.equal(claudeMarketplace.name, 'ohmydiff');
+  assert.deepEqual(claudeMarketplace.plugins.map(({ name, source }) => ({ name, source })), [
+    { name: 'ohmydiff', source: './' },
+  ]);
 
   const readme = (await readFile(new URL('../README.md', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   const example = readme.match(/```text\nOHMYDIFF[\s\S]*?```/)?.[0] ?? '';

@@ -63,7 +63,14 @@ The repository is pre-release. These commands are for alpha acceptance until a G
 Thin Cursor and Claude Code manifests are included for contributors and early experimentation. They package the same canonical `skills/omd/` behavior, contain no hooks or rewritten workflow, and have not passed OhMyDiff's behavioral acceptance suite.
 
 - Cursor preview: `.cursor-plugin/plugin.json`
-- Claude Code preview: `.claude-plugin/plugin.json`; local structure can be checked with `claude plugin validate . --strict`
+- Claude Code preview:
+
+  ```sh
+  claude plugin marketplace add vins-anity/ohmydiff
+  claude plugin install ohmydiff@ohmydiff
+  ```
+
+  Invoke it explicitly as `/ohmydiff:omd`. Validate the package locally with `claude plugin validate . --strict`. This confirms packaging only, not Claude behavior.
 
 ## Development
 
