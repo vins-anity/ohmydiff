@@ -3,11 +3,23 @@
   "version": "0.1.0-alpha.1",
   "private": true,
   "description": "Intent-to-diff verification for AI-assisted code changes.",
+  "keywords": ["agent-skills", "code-review", "codex", "intent", "git-diff", "pi-package"],
+  "homepage": "https://ohmydiff.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vins-anity/ohmydiff.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vins-anity/ohmydiff/issues"
+  },
   "type": "module",
   "license": "MIT",
   "author": "Jhonn Vincent Arcipe",
   "engines": {
     "node": ">=22"
+  },
+  "pi": {
+    "skills": ["./skills"]
   },
   "scripts": {
     "check": "npm run lint && npm test",

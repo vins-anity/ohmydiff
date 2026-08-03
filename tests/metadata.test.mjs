@@ -45,11 +45,19 @@ test('native plugin metadata stays aligned without copying behavior', async () =
   const claudeMarketplace = JSON.parse(
     await readFile(new URL('../.claude-plugin/marketplace.json', import.meta.url), 'utf8'),
   );
+  const copilot = JSON.parse(await readFile(new URL('../.github/plugin/plugin.json', import.meta.url), 'utf8'));
+  const copilotMarketplace = JSON.parse(
+    await readFile(new URL('../.github/plugin/marketplace.json', import.meta.url), 'utf8'),
+  );
+  const antigravity = JSON.parse(
+    await readFile(new URL('../gemini-extension.json', import.meta.url), 'utf8'),
+  );
+  const universalPlugin = JSON.parse(await readFile(new URL('../plugin.json', import.meta.url), 'utf8'));
 
   assert.equal(packageManifest.version, '0.1.0-alpha.1');
   assert.equal(lockfile.version, packageManifest.version);
   assert.equal(lockfile.packages[''].version, packageManifest.version);
-  for (const plugin of [codex, cursor, claude]) {
+  for (const plugin of [codex, cursor, claude, copilot, antigravity, universalPlugin]) {
     assert.equal(plugin.name, 'ohmydiff');
     assert.equal(plugin.version, packageManifest.version);
     assert.equal(plugin.license, 'MIT');
@@ -70,6 +78,11 @@ test('native plugin metadata stays aligned without copying behavior', async () =
   assert.deepEqual(claudeMarketplace.plugins.map(({ name, source }) => ({ name, source })), [
     { name: 'ohmydiff', source: './' },
   ]);
+  assert.equal(copilot.skills, 'skills/');
+  assert.equal(universalPlugin.skills, './skills/');
+  assert.equal(copilotMarketplace.name, 'ohmydiff');
+  assert.deepEqual(packageManifest.pi, { skills: ['./skills'] });
+  assert.equal(packageManifest.private, true);
 
   const readme = (await readFile(new URL('../README.md', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
   const example = readme.match(/```text\nOHMYDIFF[\s\S]*?```/)?.[0] ?? '';
