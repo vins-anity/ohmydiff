@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "provenance": {
+    "runId": "alpha-2",
+    "promptVersion": "6aa450168eab4d461d16d2b5bb00f13a792fe783",
+    "skillDigest": "sha256:57fe1d59f1d653d5c6a965d5b4094789c97baf05f44d483a4ed9a11a919f1c82",
+    "pluginRef": "c686e8f33969a97978ffddcdeeab587d51dd856f",
+    "model": "gpt-5.6-luna",
+    "codexVersion": "codex-cli 0.146.0",
+    "platform": "darwin-arm64",
+    "limitations": "single model, macOS arm64; Claude and Cursor not behavior-tested; native routing inferred from complete OhMyDiff report shape"
+  },
+  "behavior": {
+    "omd": {
+      "runCount": 24,
+      "materialDrift": {
+        "precision": 0.75,
+        "recall": 1
+      },
+      "evidenceAccuracy": 0.4528301886792453,
+      "requiredEvidenceCoverage": 0.9523809523809523,
+      "topThreeHotspotHitRate": 1,
+      "requiredSectionsRate": 0.9583333333333334,
+      "questionPolicyRate": 1,
+      "medianDurationMs": 55114.5,
+      "medianOutputTokens": 2076
+    },
+    "baseline": {
+      "runCount": 24,
+      "materialDrift": {
+        "precision": null,
+        "recall": 0
+      },
+      "evidenceAccuracy": null,
+      "requiredEvidenceCoverage": 0.7619047619047619,
+      "topThreeHotspotHitRate": 0,
+      "requiredSectionsRate": 0,
+      "questionPolicyRate": 0.875,
+      "medianDurationMs": 30719,
+      "medianOutputTokens": 981.5
+    }
+  },
+  "routing": {
+    "runCount": 21,
+    "positiveRoutingRate": 0.8181818181818182,
+    "negativeFalseActivationRate": 0,
+    "medianDurationMs": 53722
+  }
+}
