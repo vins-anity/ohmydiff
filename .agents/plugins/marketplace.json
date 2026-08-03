@@ -1,14 +1,15 @@
 {
-  "name": "ohmydiff-local",
+  "name": "ohmydiff",
   "interface": {
-    "displayName": "OhMyDiff Local"
+    "displayName": "OhMyDiff"
   },
   "plugins": [
     {
       "name": "ohmydiff",
       "source": {
-        "source": "local",
-        "path": "./"
+        "source": "url",
+        "url": "https://github.com/vins-anity/ohmydiff.git",
+        "ref": "main"
       },
       "policy": {
         "installation": "AVAILABLE",

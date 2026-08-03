@@ -53,12 +53,18 @@ test('native plugin metadata stays aligned without copying behavior', async () =
   }
 });
 
-test('local marketplace exposes the root plugin without duplicating skills', async () => {
+test('public marketplace installs the root plugin from the canonical Git source', async () => {
   const marketplace = JSON.parse(
     await readFile(new URL('../.agents/plugins/marketplace.json', import.meta.url), 'utf8'),
   );
 
+  assert.equal(marketplace.name, 'ohmydiff');
+  assert.equal(marketplace.interface.displayName, 'OhMyDiff');
   assert.equal(marketplace.plugins.length, 1);
   assert.equal(marketplace.plugins[0].name, 'ohmydiff');
-  assert.equal(marketplace.plugins[0].source.path, './');
+  assert.deepEqual(marketplace.plugins[0].source, {
+    source: 'url',
+    url: 'https://github.com/vins-anity/ohmydiff.git',
+    ref: 'main',
+  });
 });

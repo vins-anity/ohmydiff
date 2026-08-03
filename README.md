@@ -30,7 +30,29 @@ OhMyDiff asks a question only when the evidence leaves a real product or enginee
 
 ### Codex
 
-Codex is the only v0.1 behavioral evaluation target. Open this checkout in Codex, restart the app, and install **OhMyDiff** from the repository marketplace. Codex can select the skill when you ask it to compare a completed implementation with its request, issue, plan, or specification; `$omd` remains available for predictable manual invocation.
+Codex is the only v0.1 behavioral evaluation target. Install the public marketplace and plugin:
+
+```sh
+codex plugin marketplace add vins-anity/ohmydiff
+codex plugin add ohmydiff@ohmydiff
+```
+
+Codex can select the skill when you ask it to compare a completed implementation with its request, issue, plan, or specification; `$omd` remains available for predictable manual invocation.
+
+Update the marketplace snapshot, then reinstall the plugin:
+
+```sh
+codex plugin marketplace upgrade ohmydiff
+codex plugin remove ohmydiff@ohmydiff
+codex plugin add ohmydiff@ohmydiff
+```
+
+Uninstall OhMyDiff and remove its marketplace:
+
+```sh
+codex plugin remove ohmydiff@ohmydiff
+codex plugin marketplace remove ohmydiff
+```
 
 The repository is pre-release. A manifest and passing unit tests do not establish behavioral support; published claims require current Codex acceptance evidence.
 
@@ -48,7 +70,6 @@ Requirements: Node.js 22+ and npm.
 ```sh
 npm ci
 npm run check
-npm run test:coverage
 ```
 
 See [architecture](docs/architecture.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), and the [MIT license](LICENSE).

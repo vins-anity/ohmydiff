@@ -1,5 +1,5 @@
 name: Behavior problem
-description: Report a missed, excessive, or ineffective ownership checkpoint.
+description: Report missed drift, unsupported findings, routing errors, or unclear evidence.
 title: "[behavior]: "
 labels: ["behavior"]
 body:
