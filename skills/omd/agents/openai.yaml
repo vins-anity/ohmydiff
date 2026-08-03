@@ -1,7 +1,7 @@
 interface:
   display_name: "OhMyDiff"
-  short_description: "Defend the change, explain the diff"
+  short_description: "Compare intent with the final diff"
   brand_color: "#C8FF5A"
-  default_prompt: "Use OMD to select the least disruptive ownership checkpoint for this task."
+  default_prompt: "Compare requested behavior with the final implementation and expose material drift."
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

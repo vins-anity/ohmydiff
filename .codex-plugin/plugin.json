@@ -1,22 +1,22 @@
 {
   "name": "ohmydiff",
   "version": "0.1.0",
-  "description": "Defend the change. Explain the diff. Own what ships.",
+  "description": "Intent-to-diff verification for AI-assisted code changes.",
   "author": {
     "name": "Jhonn Vincent Arcipe"
   },
   "license": "MIT",
-  "keywords": ["ownership", "code-review", "agent-skills"],
+  "keywords": ["intent", "diff", "code-review", "agent-skills"],
   "skills": "./skills/",
   "interface": {
     "displayName": "OhMyDiff",
-    "shortDescription": "Own consequential AI-assisted changes",
-    "longDescription": "A focused ownership checkpoint before consequential implementation and after the resulting diff.",
+    "shortDescription": "Expose drift between intent and diff",
+    "longDescription": "Compares approved intent with actual behavior, evidence, and the final diff.",
     "developerName": "Jhonn Vincent Arcipe",
     "category": "Developer Tools",
     "capabilities": ["Read"],
     "defaultPrompt": [
-      "Use OMD to select the least disruptive ownership checkpoint for this task."
+      "Compare requested behavior with the final implementation and expose material drift."
     ],
     "brandColor": "#C8FF5A"
   }

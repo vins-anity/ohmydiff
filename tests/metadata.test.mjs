@@ -17,8 +17,10 @@ test('omd is the only canonical skill and links every policy', async () => {
   for (const retiredTerm of ['Ownership Defense', 'Ownership Review', 'teach-back', 'bypassed']) {
     assert.doesNotMatch(skill, new RegExp(retiredTerm, 'i'));
   }
+  assert.match(skill, /disable-model-invocation: true/);
   assert.match(codexMetadata, /display_name: "OhMyDiff"/);
-  assert.match(codexMetadata, /allow_implicit_invocation: true/);
+  assert.match(codexMetadata, /allow_implicit_invocation: false/);
+  assert.match(codexMetadata, /Compare requested behavior with the final implementation/);
 });
 
 test('native plugin metadata stays aligned without copying behavior', async () => {
@@ -31,12 +33,17 @@ test('native plugin metadata stays aligned without copying behavior', async () =
     assert.equal(plugin.name, 'ohmydiff');
     assert.equal(plugin.version, packageManifest.version);
     assert.equal(plugin.license, 'MIT');
+    assert.match(plugin.description, /intent/i);
+    assert.match(plugin.description, /diff/i);
   }
+  assert.match(packageManifest.description, /intent/i);
+  assert.match(packageManifest.description, /diff/i);
   assert.equal(codex.skills, './skills/');
   assert.deepEqual(codex.interface.defaultPrompt, [
-    'Use OMD to select the least disruptive ownership checkpoint for this task.',
+    'Compare requested behavior with the final implementation and expose material drift.',
   ]);
   assert.equal(cursor.skills, './skills/');
+  assert.equal('hooks' in cursor, false);
   assert.equal('skills' in claude, false);
   assert.equal('hooks' in claude, false);
 

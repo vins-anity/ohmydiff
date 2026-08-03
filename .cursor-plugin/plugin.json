@@ -1,12 +1,12 @@
 {
   "name": "ohmydiff",
   "displayName": "OhMyDiff",
-  "description": "Defend the change. Explain the diff. Own what ships.",
+  "description": "Intent-to-diff verification for AI-assisted code changes.",
   "version": "0.1.0",
   "author": {
     "name": "Jhonn Vincent Arcipe"
   },
   "license": "MIT",
-  "keywords": ["ownership", "code-review", "agent-skills"],
+  "keywords": ["intent", "diff", "code-review", "agent-skills"],
   "skills": "./skills/"
 }

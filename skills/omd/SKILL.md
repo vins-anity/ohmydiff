@@ -2,6 +2,7 @@
 name: omd
 description: Compare requested behavior with the final implementation, exposing material drift, hidden impact, missing evidence, and the code that deserves review first.
 license: MIT
+disable-model-invocation: true
 ---
 
 # OhMyDiff
