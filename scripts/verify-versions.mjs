@@ -7,6 +7,9 @@ const manifestPaths = [
   '.codex-plugin/plugin.json',
   '.cursor-plugin/plugin.json',
   '.claude-plugin/plugin.json',
+  '.github/plugin/plugin.json',
+  'gemini-extension.json',
+  'plugin.json',
 ];
 const errors = [];
 
