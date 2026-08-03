@@ -10,6 +10,7 @@ import {
   extractFinalReport,
   hasOmdReportShape,
   parseReport,
+  run,
   scoreBehaviorRuns,
   scoreRoutingRuns,
   validateResultSet,
@@ -50,6 +51,12 @@ test('final Codex message is extracted from JSONL output', () => {
   ].join('\n');
 
   assert.equal(extractFinalReport(output), 'final');
+});
+
+test('process runner retains large Codex JSONL output', () => {
+  const result = run(process.execPath, ['-e', "process.stdout.write('x'.repeat(2 * 1024 * 1024))"]);
+
+  assert.equal(result.stdout.length, 2 * 1024 * 1024);
 });
 
 test('report parser preserves the public contract and limits questions', () => {
