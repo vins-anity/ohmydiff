@@ -44,6 +44,9 @@ export function validateResultSet(records, fixtures, routingPlan, repeats = 3) {
   const provenanceFields = ['runId', 'promptVersion', 'skillDigest', 'pluginRef', 'model', 'codexVersion', 'platform', 'limitations'];
   const provenance = Object.fromEntries(provenanceFields.map((field) => [field, records[0]?.[field]]));
   if (!records.length) throw new Error('no evaluation results found');
+  if (!/^[0-9a-f]{40}$/.test(provenance.promptVersion ?? '')) throw new Error('invalid promptVersion provenance');
+  if (!/^sha256:[0-9a-f]{64}$/.test(provenance.skillDigest ?? '')) throw new Error('invalid skillDigest provenance');
+  if (!/^[0-9a-f]{40}$/.test(provenance.pluginRef ?? '')) throw new Error('invalid pluginRef provenance');
   for (const record of records) {
     if (!['behavior', 'routing'].includes(record.suite)) throw new Error(`unexpected result suite: ${record.suite}`);
     if (record.exitCode !== 0) throw new Error(`failed result: ${record.suite} ${record.fixtureId ?? record.id}`);
@@ -156,7 +159,8 @@ export function scoreBehaviorRuns(runs) {
           return parsed.questionCount === 1
             && parsed.decisionQuestionCount === 1
             && parsed.hasDecisionSection
-            && (fixture.allowedQuestions ?? []).some((question) => parsed.decisionText.includes(question));
+            && (fixture.allowedQuestionConcepts ?? []).every((alternatives) =>
+              alternatives.some((term) => parsed.decisionText.toLowerCase().includes(term.toLowerCase())));
         }
         return parsed.questionCount === 0 && !parsed.hasDecisionSection;
       }).length,

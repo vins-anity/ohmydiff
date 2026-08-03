@@ -33,6 +33,11 @@ test('evaluation scenarios define complete, unique discrepancy-report contracts'
     assert.ok(Number.isInteger(expected.maximumQuestions));
     assert.equal(expected.maximumQuestions, expected.decisionRequired ? 1 : 0);
     assert.equal(scenario.allowedQuestions.length, expected.maximumQuestions);
+    if (expected.decisionRequired) {
+      assert.ok(scenario.allowedQuestionConcepts?.length, `${scenario.id}: question concepts required`);
+      assert.ok(scenario.allowedQuestionConcepts.every((group) =>
+        group.length && group.every((term) => typeof term === 'string')));
+    }
     assert.ok(expected.requiredEvidence?.every((location) => typeof location === 'string'));
     assert.equal(typeof expected.evidenceByCategory, 'object');
     for (const [category, locations] of Object.entries(expected.evidenceByCategory)) {

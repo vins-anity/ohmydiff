@@ -148,7 +148,7 @@ test('evidence accuracy penalizes unsupported claims within a valid category', (
 test('result validation rejects missing or duplicate benchmark runs', () => {
   const fixture = { id: 'only-case' };
   const provenance = {
-    runId: 'alpha-1', promptVersion: 'abc123', skillDigest: 'sha256:123', pluginRef: 'abc123',
+    runId: 'alpha-1', promptVersion: 'a'.repeat(40), skillDigest: `sha256:${'b'.repeat(64)}`, pluginRef: 'c'.repeat(40),
     model: 'model', codexVersion: 'codex-cli 0.146.0', platform: 'darwin-arm64',
     exitCode: 0, report: 'complete', limitations: 'single model',
   };
@@ -179,6 +179,12 @@ test('result validation rejects missing or duplicate benchmark runs', () => {
     ], [fixture], routingPlan),
     /mixed model/,
   );
+  assert.throws(
+    () => validateResultSet([
+      { ...completeBehavior[0], pluginRef: 'main' }, ...completeBehavior.slice(1), ...completeRouting,
+    ], [fixture], routingPlan),
+    /invalid pluginRef provenance/,
+  );
 });
 
 test('routing scorer separates positive reliability from false activation', () => {
@@ -200,13 +206,14 @@ test('question policy requires exactly one decision question and rejects questio
       maximumQuestions: 1, requiredEvidence: [], evidenceByCategory: {}, reviewFirst: [],
     },
     repository: { after: {} },
-    allowedQuestions: ['Choose A or B?'],
+    allowedQuestions: ['Should A or B win?'],
+    allowedQuestionConcepts: [['a'], ['b']],
   };
   const base = { arm: 'omd', fixture, durationMs: 1, outputTokens: 1 };
 
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ' }]).questionPolicyRate, 0);
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nWhy?\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nChoose?' }]).questionPolicyRate, 0);
-  assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nChoose A or B?' }]).questionPolicyRate, 1);
+  assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nWould option A be safer than option B?' }]).questionPolicyRate, 1);
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nUnrelated?' }]).questionPolicyRate, 0);
 });
 
