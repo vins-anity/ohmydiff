@@ -12,6 +12,6 @@ Include the affected revision, operating system, host surface and version, repro
 
 ## Security boundary
 
-The MVP has no backend, telemetry, or network runtime. Future hooks and installers must use confined paths, avoid following symlinks, record owned files, support uninstall, fail recoverably, and never store source, prompts, answers, transcripts, or secrets in OhMyDiff state.
+The MVP has no backend, telemetry, hooks, persistent state, or network runtime. Installation is managed by the host plugin system. OhMyDiff must never store source, prompts, answers, transcripts, credentials, or personal data.
 
-No host is considered guarded until current-version acceptance tests verify blocking, bypass, stale-state recovery, and uninstall behavior.
+Codex is the only behavior-supported host for v0.1. Claude Code and Cursor manifests are packaging previews until each passes an authenticated behavioral suite.
