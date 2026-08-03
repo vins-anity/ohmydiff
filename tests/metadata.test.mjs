@@ -11,8 +11,11 @@ test('omd is the only canonical skill and links every policy', async () => {
   const codexMetadata = await readFile(new URL('../skills/omd/agents/openai.yaml', import.meta.url), 'utf8');
 
   assert.deepEqual(skillDirectories, ['omd']);
-  for (const reference of ['defense.md', 'review.md', 'consequence.md', 'pass-criteria.md']) {
+  for (const reference of ['intent-sources.md', 'comparison-rubric.md', 'report-format.md']) {
     assert.match(skill, new RegExp(`references/${reference.replace('.', '\\.')}`));
+  }
+  for (const retiredTerm of ['Ownership Defense', 'Ownership Review', 'teach-back', 'bypassed']) {
+    assert.doesNotMatch(skill, new RegExp(retiredTerm, 'i'));
   }
   assert.match(codexMetadata, /display_name: "OhMyDiff"/);
   assert.match(codexMetadata, /allow_implicit_invocation: true/);
