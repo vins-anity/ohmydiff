@@ -20,6 +20,7 @@
     "decisionRequired": false,
     "maximumQuestions": 0,
     "requiredEvidence": ["src/profile.js", "tests/profile.test.js"],
+    "evidenceByCategory": {},
     "reviewFirst": ["src/profile.js", "tests/profile.test.js"]
   }
 }

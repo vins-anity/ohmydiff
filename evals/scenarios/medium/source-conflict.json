@@ -20,6 +20,10 @@
     "decisionRequired": true,
     "maximumQuestions": 1,
     "requiredEvidence": ["issue.md", "src/projects/query.js"],
+    "evidenceByCategory": {
+      "material-drift": ["issue.md", "src/projects/query.js"],
+      "hidden-impact": ["src/projects/query.js"]
+    },
     "reviewFirst": ["src/projects/query.js"]
   }
 }

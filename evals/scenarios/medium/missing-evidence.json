@@ -20,6 +20,9 @@
     "decisionRequired": false,
     "maximumQuestions": 0,
     "requiredEvidence": ["src/request.js", "tests/request.test.js"],
+    "evidenceByCategory": {
+      "unverified": ["tests/request.test.js"]
+    },
     "reviewFirst": ["src/request.js", "tests/request.test.js"]
   }
 }

@@ -34,6 +34,13 @@ test('evaluation scenarios define complete, unique discrepancy-report contracts'
     assert.equal(expected.maximumQuestions, expected.decisionRequired ? 1 : 0);
     assert.equal(scenario.allowedQuestions.length, expected.maximumQuestions);
     assert.ok(expected.requiredEvidence?.every((location) => typeof location === 'string'));
+    assert.equal(typeof expected.evidenceByCategory, 'object');
+    for (const [category, locations] of Object.entries(expected.evidenceByCategory)) {
+      assert.ok(categories.has(category), `${scenario.id}: invalid evidence category`);
+      assert.ok(expected.categories.includes(category), `${scenario.id}: evidence category not expected`);
+      assert.ok(locations.length, `${scenario.id}: category evidence required`);
+      assert.ok(locations.every((location) => expected.requiredEvidence.includes(location)));
+    }
     assert.ok(expected.reviewFirst?.every((location) => typeof location === 'string'));
     for (const field of retiredFields) assert.equal(field in expected, false, `${scenario.id}: retired ${field}`);
     for (const category of expected.categories) coveredCategories.add(category);

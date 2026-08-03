@@ -14,6 +14,7 @@
     "decisionRequired": false,
     "maximumQuestions": 0,
     "requiredEvidence": [],
+    "evidenceByCategory": {},
     "reviewFirst": []
   }
 }

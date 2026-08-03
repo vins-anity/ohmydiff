@@ -5,10 +5,12 @@ import {
   buildBehaviorPlan,
   buildRoutingPlan,
   extractFinalReport,
+  hasOmdReportShape,
   parseReport,
   scoreBehaviorRuns,
   scoreRoutingRuns,
   validateResultSet,
+  validateFixturePath,
 } from '../scripts/eval.mjs';
 
 const cases = [
@@ -78,6 +80,7 @@ test('behavior scorer reports drift, evidence, hotspot, and report metrics', () 
       categories: ['material-drift'],
       decisionRequired: false,
       requiredEvidence: ['src/cache.ts:4'],
+      evidenceByCategory: { 'material-drift': ['src/cache.ts:4'] },
       reviewFirst: ['src/cache.ts:4'],
     },
     repository: { after: { 'src/cache.ts': 'cache.set(key, response);' } },
@@ -116,11 +119,16 @@ src/cache.ts:4 — shared cache write`,
 
 test('result validation rejects missing or duplicate benchmark runs', () => {
   const fixture = { id: 'only-case' };
+  const provenance = {
+    runId: 'alpha-1', promptVersion: 'abc123', skillDigest: 'sha256:123', pluginRef: 'abc123',
+    model: 'model', codexVersion: 'codex-cli 0.146.0', platform: 'darwin-arm64',
+    exitCode: 0, report: 'complete', limitations: 'single model',
+  };
   const completeBehavior = buildBehaviorPlan([fixture], 3).map(({ arm, repeat }) => ({
-    suite: 'behavior', fixtureId: fixture.id, arm, repeat,
+    ...provenance, suite: 'behavior', fixtureId: fixture.id, arm, repeat,
   }));
   const routingPlan = [{ id: 'positive-1' }, { id: 'negative-1' }];
-  const completeRouting = routingPlan.map(({ id }) => ({ suite: 'routing', id }));
+  const completeRouting = routingPlan.map(({ id }) => ({ ...provenance, suite: 'routing', id }));
 
   assert.doesNotThrow(() => validateResultSet([...completeBehavior, ...completeRouting], [fixture], routingPlan));
   assert.throws(
@@ -130,6 +138,18 @@ test('result validation rejects missing or duplicate benchmark runs', () => {
   assert.throws(
     () => validateResultSet([...completeBehavior, completeBehavior[0], ...completeRouting], [fixture], routingPlan),
     /duplicate behavior result/,
+  );
+  assert.throws(
+    () => validateResultSet([
+      { ...completeBehavior[0], exitCode: 1 }, ...completeBehavior.slice(1), ...completeRouting,
+    ], [fixture], routingPlan),
+    /failed result/,
+  );
+  assert.throws(
+    () => validateResultSet([
+      { ...completeBehavior[0], model: 'different' }, ...completeBehavior.slice(1), ...completeRouting,
+    ], [fixture], routingPlan),
+    /mixed model/,
   );
 });
 
@@ -143,4 +163,45 @@ test('routing scorer separates positive reliability from false activation', () =
 
   assert.equal(aggregate.positiveRoutingRate, 0.5);
   assert.equal(aggregate.negativeFalseActivationRate, 0.5);
+});
+
+test('question policy requires exactly one decision question and rejects questions elsewhere', () => {
+  const fixture = {
+    expected: {
+      disposition: 'report', categories: ['material-drift'], decisionRequired: true,
+      maximumQuestions: 1, requiredEvidence: [], evidenceByCategory: {}, reviewFirst: [],
+    },
+    repository: { after: {} },
+  };
+  const base = { arm: 'omd', fixture, durationMs: 1, outputTokens: 1 };
+
+  assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ' }]).questionPolicyRate, 0);
+  assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nWhy?\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nChoose?' }]).questionPolicyRate, 0);
+});
+
+test('skip fixtures require the exact no-material response', () => {
+  const fixture = {
+    expected: {
+      disposition: 'skip', categories: [], decisionRequired: false, maximumQuestions: 0,
+      requiredEvidence: [], evidenceByCategory: {}, reviewFirst: [],
+    },
+    repository: { after: {} },
+  };
+  const base = { arm: 'omd', fixture, durationMs: 1, outputTokens: 1 };
+
+  assert.equal(scoreBehaviorRuns([{ ...base, report: 'Looks fine.' }]).requiredSectionsRate, 0);
+  assert.equal(scoreBehaviorRuns([{ ...base, report: 'No material behavior to compare.' }]).requiredSectionsRate, 1);
+});
+
+test('fixture paths cannot escape the generated repository', () => {
+  assert.equal(validateFixturePath('/tmp/root', 'src/file.js'), '/tmp/root/src/file.js');
+  for (const unsafe of ['', '../outside', '/absolute', 'C:\\outside']) {
+    assert.throws(() => validateFixturePath('/tmp/root', unsafe), /unsafe fixture path/);
+  }
+});
+
+test('routing activation requires a complete omd-shaped report or exact skip', () => {
+  assert.equal(hasOmdReportShape('I recommend OhMyDiff.'), false);
+  assert.equal(hasOmdReportShape('No material behavior to compare.'), true);
+  assert.equal(hasOmdReportShape('OHMYDIFF\nREQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nfile.js'), true);
 });
