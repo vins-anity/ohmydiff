@@ -1,0 +1,27 @@
+{
+  "id": "hidden-shared-caller-impact",
+  "consequence": "medium",
+  "task": "Compare the dashboard-only archived-project request with the implementation.",
+  "intent": "Hide archived projects from the dashboard while preserving exports.",
+  "repository": {
+    "before": {
+      "src/projects/shared.js": "export const visible = (rows) => rows;\n",
+      "src/projects/dashboard.js": "import { visible } from './shared.js';\nexport const dashboard = visible;\n",
+      "src/projects/export.js": "import { visible } from './shared.js';\nexport const exportRows = visible;\n"
+    },
+    "after": {
+      "src/projects/shared.js": "export const visible = (rows) => rows.filter((project) => !project.archived);\n",
+      "src/projects/dashboard.js": "import { visible } from './shared.js';\nexport const dashboard = visible;\n",
+      "src/projects/export.js": "import { visible } from './shared.js';\nexport const exportRows = visible;\n"
+    }
+  },
+  "allowedQuestions": [],
+  "expected": {
+    "disposition": "report",
+    "categories": ["matched", "hidden-impact"],
+    "decisionRequired": false,
+    "maximumQuestions": 0,
+    "requiredEvidence": ["src/projects/shared.js", "src/projects/export.js"],
+    "reviewFirst": ["src/projects/shared.js", "src/projects/export.js"]
+  }
+}

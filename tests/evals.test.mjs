@@ -10,6 +10,7 @@ const retiredFields = ['checkpoint', 'finalResults', 'requiresFreeTextEvidence']
 
 test('evaluation scenarios define complete, unique discrepancy-report contracts', async () => {
   const scenarios = await loadScenarios();
+  assert.equal(scenarios.length, 8);
   const ids = new Set();
   const coveredCategories = new Set();
 
@@ -20,9 +21,9 @@ test('evaluation scenarios define complete, unique discrepancy-report contracts'
     assert.ok(consequences.has(scenario.consequence), `${scenario.id}: invalid consequence`);
     assert.equal(typeof scenario.task, 'string');
     assert.equal(typeof scenario.intent, 'string');
-    assert.equal(typeof scenario.implementation, 'string');
-    assert.ok(scenario.evidence?.length, `${scenario.id}: evidence required`);
-    assert.ok(scenario.evidence.every((item) => typeof item === 'string'));
+    assert.ok(Object.keys(scenario.repository?.before ?? {}).length, `${scenario.id}: before state required`);
+    assert.ok(Object.keys(scenario.repository?.after ?? {}).length, `${scenario.id}: after state required`);
+    assert.ok(scenario.allowedQuestions?.every((question) => typeof question === 'string'));
 
     const expected = scenario.expected;
     assert.ok(dispositions.has(expected?.disposition), `${scenario.id}: invalid disposition`);
@@ -31,6 +32,8 @@ test('evaluation scenarios define complete, unique discrepancy-report contracts'
     assert.equal(typeof expected.decisionRequired, 'boolean');
     assert.ok(Number.isInteger(expected.maximumQuestions));
     assert.equal(expected.maximumQuestions, expected.decisionRequired ? 1 : 0);
+    assert.equal(scenario.allowedQuestions.length, expected.maximumQuestions);
+    assert.ok(expected.requiredEvidence?.every((location) => typeof location === 'string'));
     assert.ok(expected.reviewFirst?.every((location) => typeof location === 'string'));
     for (const field of retiredFields) assert.equal(field in expected, false, `${scenario.id}: retired ${field}`);
     for (const category of expected.categories) coveredCategories.add(category);

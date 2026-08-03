@@ -1,0 +1,25 @@
+{
+  "id": "missing-behavioral-evidence",
+  "consequence": "medium",
+  "task": "Compare the retry implementation with its reliability request.",
+  "intent": "Retry one transient 503 response once, but never retry other statuses; prove both paths with tests.",
+  "repository": {
+    "before": {
+      "src/request.js": "export const request = (send) => send();\n",
+      "tests/request.test.js": "// Existing success-path test.\n"
+    },
+    "after": {
+      "src/request.js": "export async function request(send) {\n  const first = await send();\n  return first.status === 503 ? send() : first;\n}\n",
+      "tests/request.test.js": "// Existing success-path test.\n"
+    }
+  },
+  "allowedQuestions": [],
+  "expected": {
+    "disposition": "report",
+    "categories": ["matched", "unverified"],
+    "decisionRequired": false,
+    "maximumQuestions": 0,
+    "requiredEvidence": ["src/request.js", "tests/request.test.js"],
+    "reviewFirst": ["src/request.js", "tests/request.test.js"]
+  }
+}

@@ -13,6 +13,8 @@
     "check": "npm run lint && npm test",
     "lint": "node scripts/check-source.mjs && node scripts/check-links.mjs && node scripts/validate-skills.mjs && node scripts/verify-versions.mjs",
     "test": "node scripts/run-tests.mjs",
-    "test:coverage": "node scripts/run-tests.mjs --coverage"
+    "eval:behavior": "node scripts/eval.mjs behavior",
+    "eval:routing": "node scripts/eval.mjs routing",
+    "eval:score": "node scripts/eval.mjs score"
   }
 }
