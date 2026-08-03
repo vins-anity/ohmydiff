@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Approved v0.1 refactor design; implementation follows in subsequent commits.
+**Status:** Implemented v0.1 architecture.
 
 OhMyDiff is an intent-to-diff verification skill, not a coding harness or developer assessment. It compares approved intent with the implemented behavior and available evidence, then produces a compact review map.
 

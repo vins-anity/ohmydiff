@@ -6,10 +6,11 @@ All notable changes will be documented here. This project follows [Semantic Vers
 
 ### Added
 
-- Canonical `omd` ownership skill with automatic Defense and Review selection.
-- Native plugin metadata for Codex desktop, Cursor, and Claude Code.
-- Behavioral fixtures, metadata validation, architecture documentation, and open-source governance.
+- Evidence-backed intent-to-diff reports covering matched behavior, material drift, hidden impact, unverified claims, and review hotspots.
+- User-invoked `omd` skill metadata for Codex and thin packaging previews for Cursor and Claude Code.
+- Deterministic report-scenario contracts, metadata validation, architecture documentation, and open-source governance.
 
 ### Removed
 
-- Premature guarded state and fingerprint runtime from the advisory v0.1 surface.
+- The two developer-question ceremonies, comprehension checks, pass/fail results, and automatic activation.
+- Premature guarded state and fingerprint runtime from the v0.1 surface.
