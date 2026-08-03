@@ -94,6 +94,6 @@ test('public marketplace installs the root plugin from the canonical Git source'
   assert.deepEqual(marketplace.plugins[0].source, {
     source: 'url',
     url: 'https://github.com/vins-anity/ohmydiff.git',
-    ref: 'c6f51ce16951d48a9f75813c6719caa956c3fe57',
+    ref: 'c686e8f33969a97978ffddcdeeab587d51dd856f',
   });
 });
