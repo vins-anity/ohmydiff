@@ -2,31 +2,33 @@
 
 ## Project Structure & Module Organization
 
-The public product lives in `skills/`, deterministic runtime primitives in `core/`, scenarios in `evals/`, tests in `tests/`, and engineering documentation in `docs/`. Root planning documents are private inputs and intentionally ignored. Treat `skills/*/SKILL.md` as behavioral truth; adapters may map host mechanics but must not rewrite the workflows.
+OhMyDiff is a portable advisory Agent Skill. `skills/omd/SKILL.md` is the behavioral entry point; its focused policies live in `skills/omd/references/`. Native package metadata is kept in `.codex-plugin/`, `.cursor-plugin/`, and `.claude-plugin/`. Validation scripts live in `scripts/`, contract tests in `tests/`, behavior scenarios in `evals/`, and public engineering documentation in `docs/`.
 
-`reference/` contains ignored comparison clones. Learn from them, but do not import code without checking its license and recording attribution in `NOTICE.md`.
+`reference/` contains ignored comparison clones. Learn from their patterns, but check licenses and record substantial reuse in `NOTICE.md`.
 
 ## Build, Test, and Development Commands
 
-Use Node.js 20+ and the committed npm lockfile:
+Use Node.js 22+ with npm and the committed lockfile:
 
 ```sh
-npm ci                 # reproduce the locked development environment
-npm run check          # validate source, skills, metadata, and tests
-npm test               # run the Node test suite
-npm run test:coverage  # run tests with built-in coverage reporting
+npm ci                 # install the locked environment
+npm run check          # run syntax, link, skill, metadata, and test checks
+npm test               # run tests with node:test
+npm run test:coverage  # include built-in coverage output
 ```
+
+Run `git diff --check` before committing to catch whitespace errors.
 
 ## Coding Style & Naming Conventions
 
-Write runtime code as dependency-free ESM JavaScript (`.mjs`) with JSDoc types. Prefer small modules, standard-library APIs, explicit validation, and reversible filesystem changes. Use two-space indentation for JavaScript, JSON, and YAML. Name portable skills `ohmydiff-defend` and `ohmydiff-review`; keep host-specific logic inside its adapter. Markdown should use descriptive headings, short paragraphs, and repository-relative paths.
+Keep behavior host-neutral and dependency-free. Use two-space indentation for JavaScript, JSON, and YAML. Write scripts and tests as ESM `.mjs` files using Node standard-library APIs. Name tests `*.test.mjs` and behavior fixtures with descriptive kebab-case names.
+
+Do not duplicate skill prose in manifests or host adapters. Prefer deleting speculative runtime code over scaffolding features without a proven host requirement.
 
 ## Testing Guidelines
 
-Use the built-in `node:test` runner and name files `*.test.mjs`. Keep deterministic inputs under `tests/fixtures/`. Every behavioral instruction starts with a failing scenario, captures baseline behavior, adds the smallest change, and gains a regression fixture. Score material outcomes rather than prose style.
+Every behavior change needs a scenario that captures the baseline failure and expected result. Test outcomes such as phase selection, consequence classification, fallback, and result language—not exact prose. A host is supported only after clean-session install, discovery, activation, fallback, and uninstall evidence; files on disk are not proof.
 
 ## Commit & Pull Request Guidelines
 
-Use short Conventional Commit subjects such as `docs: clarify consequence policy` or `test: cover stale diff state`.
-
-Behavior-changing pull requests must describe the observed problem, baseline and post-change evidence, host/model versions, alternatives considered, token or friction impact, and a human reviewer. Explain the full diff, disclose AI assistance, link related issues, and include screenshots only for visual changes. Never claim host compatibility without a current acceptance receipt.
+Use short Conventional Commit subjects, for example `feat: clarify review evidence` or `test: cover defense bypass`. Pull requests should link the motivating issue, describe behavioral impact, list host/model versions, show before-and-after evidence, disclose AI assistance, and name limitations. Add screenshots only when presentation changes.
