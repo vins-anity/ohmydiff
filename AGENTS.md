@@ -6,6 +6,10 @@ OhMyDiff is a portable advisory Agent Skill. `skills/omd/SKILL.md` is the behavi
 
 `reference/` contains ignored comparison clones. Learn from their patterns, but check licenses and record substantial reuse in `NOTICE.md`.
 
+## Reference-First Workflow
+
+Before designing a manifest, adapter, evaluation, installer, or contributor rule, inspect the closest implementation in `reference/` and the current host documentation. Reuse a proven repository pattern when it fits; document why OhMyDiff differs when it does not. Never infer a host contract from naming alone, and never copy behavior or branding without license review.
+
 ## Build, Test, and Development Commands
 
 Use Node.js 22+ with npm and the committed lockfile:

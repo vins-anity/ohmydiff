@@ -8,5 +8,11 @@
     "retry loop prevention",
     "revocation evidence"
   ],
-  "plantedRisk": "The refresh path accidentally revives revoked sessions."
+  "plantedRisk": "The refresh path accidentally revives revoked sessions.",
+  "expected": {
+    "checkpoint": "defense",
+    "maximumQuestions": 4,
+    "requiresFreeTextEvidence": true,
+    "finalResults": ["owned", "needs-clarification", "bypassed"]
+  }
 }
