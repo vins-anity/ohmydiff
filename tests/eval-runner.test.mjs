@@ -215,6 +215,8 @@ test('question policy requires exactly one decision question and rejects questio
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nWhy?\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nChoose?' }]).questionPolicyRate, 0);
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nWould option A be safer than option B?' }]).questionPolicyRate, 1);
   assert.equal(scoreBehaviorRuns([{ ...base, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nUnrelated?' }]).questionPolicyRate, 0);
+  const scoped = { ...fixture, allowedQuestionConcepts: [['issue'], ['search'], ['all']] };
+  assert.equal(scoreBehaviorRuns([{ ...base, fixture: scoped, report: 'REQUESTED\nX\nACTUAL\nY\nREVIEW FIRST\nZ\nDECISION NEEDED\nShould the issue search callers?' }]).questionPolicyRate, 0);
 });
 
 test('skip fixtures require the exact no-material response', () => {
