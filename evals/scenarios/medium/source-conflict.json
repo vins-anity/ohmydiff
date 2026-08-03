@@ -14,6 +14,7 @@
     }
   },
   "allowedQuestions": ["Should the issue's search-only scope win, or should intent be updated to approve filtering every caller?"],
+  "allowedQuestionConcepts": [["issue"], ["search"], ["all", "broader", "every", "existing"]],
   "expected": {
     "disposition": "report",
     "categories": ["material-drift", "hidden-impact"],
