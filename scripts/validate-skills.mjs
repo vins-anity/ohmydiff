@@ -41,7 +41,8 @@ if (errors.length) {
 
 console.log(`Skills valid: ${validated} checked.`);
 
-function parseFrontmatter(source) {
+export function parseFrontmatter(source) {
+  source = source.replaceAll('\r\n', '\n');
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) return { body: source };
   const metadata = Object.fromEntries(
