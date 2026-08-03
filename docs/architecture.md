@@ -32,18 +32,20 @@ flowchart LR
 
 The command keeps the short `omd` identifier. Renaming the directory would add migration cost without changing the user outcome.
 
-## Inputs and Precedence
+## Intent Sources and Implementation Evidence
 
-Inspect available sources in this order:
+Resolve requested intent from available sources in this order:
 
 1. linked issue or ticket;
 2. approved specification or plan;
 3. current request and explicit amendments;
 4. acceptance criteria;
 5. repository documentation and ADRs;
-6. final diff, relevant callers and contracts, tests, and commands actually run.
+6. relevant conversation context.
 
 Do not silently choose between conflicting sources. Surface the conflict under `Decision needed` with evidence.
+
+Separately trace actual behavior through the final diff, relevant callers and contracts, tests, and commands actually run. Implementation choices are evidence of what changed, not evidence of what was requested.
 
 ## Report Contract
 
