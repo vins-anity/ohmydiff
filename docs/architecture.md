@@ -71,9 +71,9 @@ Cursor and Claude manifests contain no copied workflow, lifecycle interception, 
 
 ## Verification
 
-Deterministic Node.js checks validate syntax, links, skill structure, package versions, single-source behavior, and scenario contracts. These checks prove package integrity, not model behavior.
+Deterministic Node.js checks validate syntax, links, skill structure, package versions, single-source behavior, scenario contracts, report parsing, scoring, and the 48-run execution plan. These checks prove package integrity, not model behavior.
 
-Codex is the only v0.1 behavioral E2E target. Local manual acceptance has demonstrated plugin installation plus explicit and native skill selection; it is not a clean-session reliability claim. Future scored evaluations should measure intent extraction, material-drift precision, hidden-impact usefulness, evidence mapping, review-hotspot quality, false positives, latency, and report completeness.
+Codex is the only v0.1 behavioral E2E target. Local manual acceptance has demonstrated plugin installation plus explicit and native skill selection; it is not a clean-session reliability claim. The public evaluation harness measures material-drift precision and recall, evidence mapping, review-hotspot quality, routing false positives, latency, output size, question policy, and report completeness. Raw transcripts stay private; only sanitized aggregates are published.
 
 Claude can be validated locally for manifest correctness and skill discovery, following Superpowers' `--plugin-dir` approach. Without authenticated model access, OhMyDiff makes no Claude behavior claim. Cursor has the same packaging-preview boundary.
 

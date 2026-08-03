@@ -72,4 +72,4 @@ npm ci
 npm run check
 ```
 
-See [architecture](docs/architecture.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), and the [MIT license](LICENSE).
+See [architecture](docs/architecture.md), [evaluation methodology](evals/README.md), [preliminary results](evals/results/alpha-preliminary.json), [contributing](CONTRIBUTING.md), [security](SECURITY.md), and the [MIT license](LICENSE).
