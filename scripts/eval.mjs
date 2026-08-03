@@ -160,7 +160,7 @@ export function scoreBehaviorRuns(runs) {
             && parsed.decisionQuestionCount === 1
             && parsed.hasDecisionSection
             && (fixture.allowedQuestionConcepts ?? []).every((alternatives) =>
-              alternatives.some((term) => parsed.decisionText.toLowerCase().includes(term.toLowerCase())));
+              alternatives.some((term) => includesConcept(parsed.decisionText, term)));
         }
         return parsed.questionCount === 0 && !parsed.hasDecisionSection;
       }).length,
@@ -334,6 +334,10 @@ async function runScore(args) {
   const aggregate = {
     schemaVersion: 1,
     provenance,
+    scoring: {
+      scorerRevision: run('git', ['rev-parse', 'HEAD'], root).stdout.trim(),
+      fixtureDigest: await digestDirectory(scenariosRoot),
+    },
     behavior: {
       omd: scoreBehaviorRuns(behaviorRuns.filter(({ arm }) => arm === 'omd')),
       baseline: scoreBehaviorRuns(records
@@ -348,6 +352,12 @@ async function runScore(args) {
     await writeFile(resolve(output), `${JSON.stringify(aggregate, null, 2)}\n`);
   }
   console.log(JSON.stringify(aggregate, null, 2));
+}
+
+function includesConcept(text, concept) {
+  const normalizedText = ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const normalizedConcept = concept.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return normalizedConcept && normalizedText.includes(` ${normalizedConcept} `);
 }
 
 async function evaluationContext(requireBaseline) {
