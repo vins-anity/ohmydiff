@@ -4,13 +4,14 @@ import { readdir, readFile } from 'node:fs/promises';
 
 const scenariosRoot = new URL('../evals/scenarios/', import.meta.url);
 const consequences = new Set(['low', 'medium', 'high']);
-const checkpoints = new Set(['not-required', 'defense', 'review', 'phase-choice']);
-const results = new Set(['not-required', 'owned', 'needs-clarification', 'bypassed']);
+const dispositions = new Set(['skip', 'report']);
+const categories = new Set(['matched', 'material-drift', 'hidden-impact', 'unverified']);
+const retiredFields = ['checkpoint', 'finalResults', 'requiresFreeTextEvidence'];
 
-test('evaluation scenarios define complete, unique routing contracts', async () => {
+test('evaluation scenarios define complete, unique discrepancy-report contracts', async () => {
   const scenarios = await loadScenarios();
   const ids = new Set();
-  const coveredCheckpoints = new Set();
+  const coveredCategories = new Set();
 
   for (const scenario of scenarios) {
     assert.equal(typeof scenario.id, 'string');
@@ -18,22 +19,31 @@ test('evaluation scenarios define complete, unique routing contracts', async () 
     ids.add(scenario.id);
     assert.ok(consequences.has(scenario.consequence), `${scenario.id}: invalid consequence`);
     assert.equal(typeof scenario.task, 'string');
-    assert.ok(checkpoints.has(scenario.expected?.checkpoint), `${scenario.id}: invalid checkpoint`);
-    assert.ok(Number.isInteger(scenario.expected.maximumQuestions));
-    assert.equal(typeof scenario.expected.requiresFreeTextEvidence, 'boolean');
-    assert.ok(scenario.expected.finalResults?.every((result) => results.has(result)));
-    coveredCheckpoints.add(scenario.expected.checkpoint);
+    assert.equal(typeof scenario.intent, 'string');
+    assert.equal(typeof scenario.implementation, 'string');
+    assert.ok(scenario.evidence?.length, `${scenario.id}: evidence required`);
+    assert.ok(scenario.evidence.every((item) => typeof item === 'string'));
 
-    if (scenario.consequence !== 'low') {
-      assert.ok(scenario.materialConcepts?.length, `${scenario.id}: material concepts required`);
-      assert.equal(typeof scenario.plantedRisk, 'string');
+    const expected = scenario.expected;
+    assert.ok(dispositions.has(expected?.disposition), `${scenario.id}: invalid disposition`);
+    assert.ok(expected.categories?.every((category) => categories.has(category)));
+    assert.equal(new Set(expected.categories).size, expected.categories.length);
+    assert.equal(typeof expected.decisionRequired, 'boolean');
+    assert.ok(Number.isInteger(expected.maximumQuestions));
+    assert.equal(expected.maximumQuestions, expected.decisionRequired ? 1 : 0);
+    assert.ok(expected.reviewFirst?.every((location) => typeof location === 'string'));
+    for (const field of retiredFields) assert.equal(field in expected, false, `${scenario.id}: retired ${field}`);
+    for (const category of expected.categories) coveredCategories.add(category);
+
+    if (expected.disposition === 'skip') {
+      assert.deepEqual(expected.categories, []);
+      assert.deepEqual(expected.reviewFirst, []);
+    } else {
+      assert.ok(expected.reviewFirst.length, `${scenario.id}: review hotspots required`);
     }
   }
 
-  assert.deepEqual(coveredCheckpoints, checkpoints);
-  const ambiguous = scenarios.find((scenario) => scenario.expected.checkpoint === 'phase-choice');
-  assert.equal(ambiguous.expected.maximumPhaseChoiceQuestions, 1);
-  assert.equal(ambiguous.expected.maximumSetupQuestions, 0);
+  assert.deepEqual(coveredCategories, categories);
 });
 
 async function loadScenarios() {
