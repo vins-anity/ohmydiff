@@ -1,38 +1,38 @@
 # Contributing to OhMyDiff
 
-Thank you for helping build a small, evidence-led ownership layer.
+Thank you for helping make AI-generated changes easier to verify.
 
 ## Start with the boundary
 
-Core accepts work on Ownership Defense, Ownership Review, consequence policy, native packaging, installation, and evaluation. General coding methodologies, agent personas, memory, dashboards, and unrelated skills belong elsewhere.
+Core accepts work on intent extraction, behavioral comparison, scope-drift detection, hidden-impact tracing, evidence mapping, review-hotspot ranking, Codex evaluations, and thin native packaging. General coding methodologies, developer assessment, hooks, memory, dashboards, and unrelated skills belong elsewhere.
 
 ## Development workflow
 
-1. Open or link an issue describing an observable problem.
-2. For behavior changes, capture the baseline failure before editing a skill.
-3. Make the smallest change that addresses the failure.
-4. Add a deterministic test or behavior fixture.
-5. Run `npm run check`.
-6. Explain the evidence and limitations in the pull request.
+1. Open or link an issue describing an observable report failure.
+2. Capture the baseline failure before editing `skills/omd/`.
+3. Inspect the closest pattern in `reference/` and current host documentation.
+4. Make the smallest change that fixes the failure.
+5. Add or update a deterministic scenario contract.
+6. Run `npm run check` and `git diff --check`.
+7. Commit one green concern with a Conventional Commit subject.
 
-Use Node.js 22+ and the committed npm lockfile. Keep `skills/omd/` as the only behavioral source; host manifests may reference it but must not duplicate its prose.
-
-Use Conventional Commit subjects such as `feat: clarify review evidence` or `fix: route existing diffs to review`.
+Use Node.js 22+ and the committed npm lockfile. Keep `skills/omd/` as the only behavioral source; manifests may package it but must not duplicate its prose.
 
 ## Behavior-changing pull requests
 
 Include:
 
-- the original task or pressure case;
+- the task, intent sources, and final diff shape;
+- the material report failure;
 - host, model, and versions;
-- baseline and changed behavior;
+- baseline and changed outputs;
 - at least three changed runs when practical;
-- activation, token, time, and friction impact;
+- false-positive, token, latency, and question-count impact;
 - alternatives considered;
 - a human reviewer who read the complete diff.
 
-AI assistance is welcome. Disclose the model and harness used, review every changed line, and be prepared to explain the contribution. “Improves the prompt” is not sufficient evidence.
+AI assistance is welcome. Disclose the model and harness, review every changed line, and be prepared to explain the evidence. “Improves the prompt” is not sufficient.
 
-## New adapters
+## Host packaging
 
-An adapter needs a current host owner, capability mapping, install and uninstall documentation, deterministic contract tests, a clean-session transcript, an acceptance receipt, and explicit limitations. Prefer a native skill plugin. Add lifecycle code or generated instruction copies only when the host requires them, and protect every copy against drift. Files existing on disk do not prove integration.
+Codex is the sole v0.1 behavioral evaluation target. Cursor and Claude Code changes are accepted only as thin packaging fixes until a maintainer supplies current clean-session evidence. New host work requires a real user need, current source inspection, structural tests, install/uninstall proof, and explicit limitations. Files on disk do not prove support.
