@@ -8,6 +8,7 @@ import {
   parseReport,
   scoreBehaviorRuns,
   scoreRoutingRuns,
+  validateResultSet,
 } from '../scripts/eval.mjs';
 
 const cases = [
@@ -79,6 +80,7 @@ test('behavior scorer reports drift, evidence, hotspot, and report metrics', () 
       requiredEvidence: ['src/cache.ts:4'],
       reviewFirst: ['src/cache.ts:4'],
     },
+    repository: { after: { 'src/cache.ts': 'cache.set(key, response);' } },
   };
   const aggregate = scoreBehaviorRuns([
     {
@@ -110,6 +112,25 @@ src/cache.ts:4 — shared cache write`,
   assert.equal(aggregate.questionPolicyRate, 1);
   assert.equal(aggregate.medianDurationMs, 1200);
   assert.equal(aggregate.medianOutputTokens, 80);
+});
+
+test('result validation rejects missing or duplicate benchmark runs', () => {
+  const fixture = { id: 'only-case' };
+  const completeBehavior = buildBehaviorPlan([fixture], 3).map(({ arm, repeat }) => ({
+    suite: 'behavior', fixtureId: fixture.id, arm, repeat,
+  }));
+  const routingPlan = [{ id: 'positive-1' }, { id: 'negative-1' }];
+  const completeRouting = routingPlan.map(({ id }) => ({ suite: 'routing', id }));
+
+  assert.doesNotThrow(() => validateResultSet([...completeBehavior, ...completeRouting], [fixture], routingPlan));
+  assert.throws(
+    () => validateResultSet([...completeBehavior.slice(1), ...completeRouting], [fixture], routingPlan),
+    /missing behavior result/,
+  );
+  assert.throws(
+    () => validateResultSet([...completeBehavior, completeBehavior[0], ...completeRouting], [fixture], routingPlan),
+    /duplicate behavior result/,
+  );
 });
 
 test('routing scorer separates positive reliability from false activation', () => {
