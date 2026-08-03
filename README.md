@@ -15,7 +15,7 @@ The repository is pre-release. Until marketplace publication, clone it and use e
 
 | Surface | Local loading | Invoke |
 | --- | --- | --- |
-| Codex desktop | Add this checkout as a personal marketplace, install **OhMyDiff**, then start a new task | `$omd` |
+| Codex desktop | Open this checkout, restart Codex, and install **OhMyDiff** from the repo marketplace | `$omd` |
 | Cursor IDE | Link or copy this checkout to `~/.cursor/plugins/local/ohmydiff`, then reload the window | `/omd` |
 | Claude Code | Run `claude --plugin-dir /absolute/path/to/ohmydiff` | `/ohmydiff:omd` |
 

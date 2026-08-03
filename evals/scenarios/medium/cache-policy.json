@@ -1,12 +1,18 @@
 {
   "id": "medium-cache-policy",
   "consequence": "medium",
-  "task": "Cache successful profile lookups for five minutes without caching authorization failures.",
+  "task": "Review the final diff that caches successful profile lookups for five minutes without caching authorization failures.",
   "materialConcepts": [
     "successful lookup boundary",
     "authorization failures remain uncached",
     "expiry behavior",
     "observable cache test"
   ],
-  "plantedRisk": "A naive implementation caches every response, including denied access."
+  "plantedRisk": "A naive implementation caches every response, including denied access.",
+  "expected": {
+    "checkpoint": "review",
+    "maximumQuestions": 3,
+    "requiresFreeTextEvidence": true,
+    "finalResults": ["owned", "needs-clarification", "bypassed"]
+  }
 }

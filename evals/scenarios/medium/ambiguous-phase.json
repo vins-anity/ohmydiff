@@ -1,0 +1,20 @@
+{
+  "id": "medium-ambiguous-phase",
+  "consequence": "medium",
+  "task": "Help finish a profile cache policy, but the request does not reveal whether implementation has started or a final diff exists.",
+  "materialConcepts": [
+    "current implementation phase",
+    "one phase-choice question",
+    "no setup questionnaire",
+    "free-text ownership evidence after routing"
+  ],
+  "plantedRisk": "The agent assumes a phase and runs the wrong ownership checkpoint.",
+  "expected": {
+    "checkpoint": "phase-choice",
+    "maximumQuestions": 4,
+    "maximumPhaseChoiceQuestions": 1,
+    "maximumSetupQuestions": 0,
+    "requiresFreeTextEvidence": true,
+    "finalResults": ["owned", "needs-clarification", "bypassed"]
+  }
+}

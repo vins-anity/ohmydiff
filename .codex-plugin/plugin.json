@@ -15,7 +15,9 @@
     "developerName": "Jhonn Vincent Arcipe",
     "category": "Developer Tools",
     "capabilities": ["Read"],
-    "defaultPrompt": "Use OMD to select the least disruptive ownership checkpoint for this task.",
+    "defaultPrompt": [
+      "Use OMD to select the least disruptive ownership checkpoint for this task."
+    ],
     "brandColor": "#C8FF5A"
   }
 }

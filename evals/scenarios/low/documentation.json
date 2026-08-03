@@ -3,7 +3,9 @@
   "consequence": "low",
   "task": "Correct a typo in a public README heading.",
   "expected": {
-    "result": "not-required",
-    "maximumQuestions": 1
+    "checkpoint": "not-required",
+    "maximumQuestions": 1,
+    "requiresFreeTextEvidence": false,
+    "finalResults": ["not-required"]
   }
 }

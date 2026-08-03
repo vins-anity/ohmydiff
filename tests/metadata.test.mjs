@@ -8,11 +8,14 @@ test('omd is the only canonical skill and links every policy', async () => {
     .map((entry) => entry.name)
     .sort();
   const skill = await readFile(new URL('../skills/omd/SKILL.md', import.meta.url), 'utf8');
+  const codexMetadata = await readFile(new URL('../skills/omd/agents/openai.yaml', import.meta.url), 'utf8');
 
   assert.deepEqual(skillDirectories, ['omd']);
   for (const reference of ['defense.md', 'review.md', 'consequence.md', 'pass-criteria.md']) {
     assert.match(skill, new RegExp(`references/${reference.replace('.', '\\.')}`));
   }
+  assert.match(codexMetadata, /display_name: "OhMyDiff"/);
+  assert.match(codexMetadata, /allow_implicit_invocation: true/);
 });
 
 test('native plugin metadata stays aligned without copying behavior', async () => {
@@ -27,6 +30,9 @@ test('native plugin metadata stays aligned without copying behavior', async () =
     assert.equal(plugin.license, 'MIT');
   }
   assert.equal(codex.skills, './skills/');
+  assert.deepEqual(codex.interface.defaultPrompt, [
+    'Use OMD to select the least disruptive ownership checkpoint for this task.',
+  ]);
   assert.equal(cursor.skills, './skills/');
   assert.equal('skills' in claude, false);
   assert.equal('hooks' in claude, false);
