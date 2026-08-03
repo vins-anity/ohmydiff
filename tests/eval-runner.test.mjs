@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
 
 import {
   buildBehaviorPlan,
@@ -194,7 +195,7 @@ test('skip fixtures require the exact no-material response', () => {
 });
 
 test('fixture paths cannot escape the generated repository', () => {
-  assert.equal(validateFixturePath('/tmp/root', 'src/file.js'), '/tmp/root/src/file.js');
+  assert.equal(validateFixturePath('/tmp/root', 'src/file.js'), resolve('/tmp/root', 'src/file.js'));
   for (const unsafe of ['', '../outside', '/absolute', 'C:\\outside']) {
     assert.throws(() => validateFixturePath('/tmp/root', unsafe), /unsafe fixture path/);
   }
