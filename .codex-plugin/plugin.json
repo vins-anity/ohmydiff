@@ -1,7 +1,7 @@
 {
   "name": "ohmydiff",
   "version": "0.1.0",
-  "description": "Human ownership checkpoints for consequential AI-assisted changes.",
+  "description": "Defend the change. Explain the diff. Own what ships.",
   "author": {
     "name": "Jhonn Vincent Arcipe"
   },
@@ -10,15 +10,12 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "OhMyDiff",
-    "shortDescription": "Defend the change. Explain the diff.",
-    "longDescription": "Two advisory ownership checkpoints around consequential AI-assisted code changes.",
+    "shortDescription": "Own consequential AI-assisted changes",
+    "longDescription": "A focused ownership checkpoint before consequential implementation and after the resulting diff.",
     "developerName": "Jhonn Vincent Arcipe",
     "category": "Developer Tools",
     "capabilities": ["Read"],
-    "defaultPrompt": [
-      "Use Ownership Defense before this consequential change.",
-      "Use Ownership Review to explain this completed diff."
-    ],
+    "defaultPrompt": "Use OMD to select the least disruptive ownership checkpoint for this task.",
     "brandColor": "#C8FF5A"
   }
 }

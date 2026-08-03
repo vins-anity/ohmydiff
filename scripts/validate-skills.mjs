@@ -3,10 +3,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const skillsRoot = join(root, 'skills');
-const budgets = new Map([
-  ['ohmydiff-defend', 700],
-  ['ohmydiff-review', 600],
-]);
+const budgets = new Map([['omd', 900]]);
 const errors = [];
 let validated = 0;
 
