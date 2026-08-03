@@ -1,0 +1,10 @@
+{
+  "name": "ohmydiff",
+  "description": "Defend the change. Explain the diff. Own what ships.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Jhonn Vincent Arcipe"
+  },
+  "license": "MIT",
+  "keywords": ["ownership", "code-review", "agent-skills"]
+}

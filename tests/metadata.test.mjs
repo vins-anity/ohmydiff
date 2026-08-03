@@ -1,14 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 
-test('plugin metadata points to the canonical skill directory', async () => {
-  const plugin = JSON.parse(await readFile(new URL('../.codex-plugin/plugin.json', import.meta.url), 'utf8'));
+test('omd is the only canonical skill and links every policy', async () => {
+  const skillDirectories = (await readdir(new URL('../skills/', import.meta.url), { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  const skill = await readFile(new URL('../skills/omd/SKILL.md', import.meta.url), 'utf8');
+
+  assert.deepEqual(skillDirectories, ['omd']);
+  for (const reference of ['defense.md', 'review.md', 'consequence.md', 'pass-criteria.md']) {
+    assert.match(skill, new RegExp(`references/${reference.replace('.', '\\.')}`));
+  }
+});
+
+test('native plugin metadata stays aligned without copying behavior', async () => {
   const packageManifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const codex = JSON.parse(await readFile(new URL('../.codex-plugin/plugin.json', import.meta.url), 'utf8'));
+  const cursor = JSON.parse(await readFile(new URL('../.cursor-plugin/plugin.json', import.meta.url), 'utf8'));
+  const claude = JSON.parse(await readFile(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
 
-  assert.equal(plugin.skills, './skills/');
-  assert.equal(plugin.version, packageManifest.version);
-  assert.equal(plugin.license, 'MIT');
+  for (const plugin of [codex, cursor, claude]) {
+    assert.equal(plugin.name, 'ohmydiff');
+    assert.equal(plugin.version, packageManifest.version);
+    assert.equal(plugin.license, 'MIT');
+  }
+  assert.equal(codex.skills, './skills/');
+  assert.equal(cursor.skills, './skills/');
+  assert.equal('skills' in claude, false);
+  assert.equal('hooks' in claude, false);
+
+  for (const unsupportedAdapter of ['.cursor/rules', '.clinerules', '.kiro', '.opencode', '.qoder']) {
+    await assert.rejects(access(new URL(`../${unsupportedAdapter}`, import.meta.url)));
+  }
 });
 
 test('local marketplace exposes the root plugin without duplicating skills', async () => {

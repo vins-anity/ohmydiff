@@ -3,16 +3,26 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const packageManifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-const pluginManifest = JSON.parse(await readFile(resolve(root, '.codex-plugin/plugin.json'), 'utf8'));
+const manifestPaths = [
+  '.codex-plugin/plugin.json',
+  '.cursor-plugin/plugin.json',
+  '.claude-plugin/plugin.json',
+];
+const errors = [];
 
-if (packageManifest.version !== pluginManifest.version) {
-  console.error(`Version mismatch: package=${packageManifest.version}, plugin=${pluginManifest.version}`);
+for (const manifestPath of manifestPaths) {
+  const manifest = JSON.parse(await readFile(resolve(root, manifestPath), 'utf8'));
+  if (manifest.version !== packageManifest.version) {
+    errors.push(`${manifestPath}: version ${manifest.version} does not match package ${packageManifest.version}`);
+  }
+  if (manifest.license !== packageManifest.license) {
+    errors.push(`${manifestPath}: license ${manifest.license} does not match package ${packageManifest.license}`);
+  }
+}
+
+if (errors.length) {
+  for (const error of errors) console.error(error);
   process.exit(1);
 }
 
-if (packageManifest.license !== pluginManifest.license) {
-  console.error(`License mismatch: package=${packageManifest.license}, plugin=${pluginManifest.license}`);
-  process.exit(1);
-}
-
-console.log(`Metadata aligned at ${packageManifest.version}.`);
+console.log(`Metadata aligned at ${packageManifest.version} across ${manifestPaths.length} plugins.`);
