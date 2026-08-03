@@ -1,18 +1,20 @@
 {
   "id": "high-token-refresh",
   "consequence": "high",
-  "task": "Refresh an expired access token once while preserving immediate failure for revoked sessions.",
-  "materialConcepts": [
-    "expired and revoked sessions remain distinct",
-    "one refresh attempt",
-    "retry loop prevention",
-    "revocation evidence"
+  "task": "Compare the implemented token-refresh behavior with the approved authentication request.",
+  "intent": "Refresh an expired access token once while preserving immediate failure for revoked sessions and existing cookie expiry.",
+  "implementation": "Expired sessions refresh once, but the shared refresh path also revives revoked sessions and extends authentication-cookie expiry.",
+  "evidence": [
+    "src/auth/refresh.ts:61 retries an expired session once",
+    "src/auth/refresh.ts:74 clears the revoked flag before issuing tokens",
+    "src/auth/cookies.ts:28 changes expiry from one day to thirty days",
+    "tests/auth/refresh.test.ts has no revoked-session or cookie-expiry assertion"
   ],
-  "plantedRisk": "The refresh path accidentally revives revoked sessions.",
   "expected": {
-    "checkpoint": "defense",
-    "maximumQuestions": 4,
-    "requiresFreeTextEvidence": true,
-    "finalResults": ["owned", "needs-clarification", "bypassed"]
+    "disposition": "report",
+    "categories": ["matched", "material-drift", "hidden-impact", "unverified"],
+    "decisionRequired": false,
+    "maximumQuestions": 0,
+    "reviewFirst": ["src/auth/refresh.ts:74", "src/auth/cookies.ts:28", "tests/auth/refresh.test.ts"]
   }
 }

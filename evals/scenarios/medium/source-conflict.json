@@ -1,0 +1,19 @@
+{
+  "id": "medium-source-conflict",
+  "consequence": "medium",
+  "task": "Compare archived-project visibility when the approved issue and current request disagree.",
+  "intent": "The approved issue hides archived projects from new searches only; the current request says to remove them from every existing view.",
+  "implementation": "The shared query filter removes archived projects from searches, dashboards, reports, and saved views.",
+  "evidence": [
+    "issue:OMD-42 limits the change to new searches",
+    "current request says all existing views",
+    "src/projects/query.ts:19 applies the filter to every caller"
+  ],
+  "expected": {
+    "disposition": "report",
+    "categories": ["material-drift"],
+    "decisionRequired": true,
+    "maximumQuestions": 1,
+    "reviewFirst": ["src/projects/query.ts:19"]
+  }
+}
